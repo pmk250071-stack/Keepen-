@@ -3,60 +3,88 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>我的數學學習站</title>
+<title>我的學習站</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
-  :root{--bar:64px;--side:96px}
+  :root{--bar:64px;--side:96px;--gap:10px}
   *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;font-family:sans-serif;color:#fff;
-    background:radial-gradient(circle at 80% 90%,#1b1f4a,#07070f 70%)}
-  main{padding:calc(var(--bar) + 20px) 20px 20px calc(var(--side) + 20px);max-width:900px}
-  .card{background:#ffffff14;backdrop-filter:blur(12px);border:1px solid #ffffff22;
-    border-radius:18px;padding:16px;margin-bottom:14px}
-  textarea,input{width:100%;padding:8px;margin:6px 0;border:1px solid #ffffff44;
-    border-radius:10px;font-size:15px;background:#00000055;color:#fff}
+  body{margin:0;min-height:100vh;font-family:-apple-system,"SF Pro",sans-serif;color:#fff;
+    background:#0b0d1f;overflow-x:hidden}
+  body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(60px);opacity:.8}
+  body::before{width:60vw;height:60vw;left:-10vw;top:20vh;
+    background:radial-gradient(circle,#6a5cff,transparent 70%);animation:float1 14s ease-in-out infinite alternate}
+  body::after{width:55vw;height:55vw;right:-10vw;bottom:-10vh;
+    background:radial-gradient(circle,#ff5fa2,transparent 70%);animation:float2 17s ease-in-out infinite alternate}
+  @keyframes float1{to{transform:translate(12vw,-8vh)}}
+  @keyframes float2{to{transform:translate(-14vw,6vh)}}
+
+  .glass{
+    background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,.06));
+    -webkit-backdrop-filter:blur(18px) saturate(180%);
+    backdrop-filter:blur(18px) saturate(180%);
+    border:1px solid rgba(255,255,255,.35);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(255,255,255,.12),
+               0 10px 30px rgba(0,0,0,.3);
+  }
+
+  main{padding:calc(var(--bar) + 30px) 20px 30px calc(var(--side) + 30px);max-width:900px}
+  .card{background:rgba(255,255,255,.08);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.18);border-radius:24px;padding:18px;margin-bottom:16px}
+  textarea,input,select{width:100%;padding:10px 12px;margin:6px 0;border:1px solid rgba(255,255,255,.3);
+    border-radius:14px;font-size:15px;background:rgba(0,0,0,.35);color:#fff;outline:none}
+  select{width:auto}
   textarea{min-height:90px}
-  .go{background:linear-gradient(90deg,#6a5cff,#ff5fa2);color:#fff;border:0;
-    padding:10px 16px;border-radius:12px;cursor:pointer}
+  .go{background:linear-gradient(135deg,rgba(106,92,255,.9),rgba(255,95,162,.9));color:#fff;
+    border:1px solid rgba(255,255,255,.4);padding:10px 18px;border-radius:999px;cursor:pointer;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+  button{font-family:inherit}
   .ok{color:#5dffa0}.bad{color:#ff7b7b}
-  .bar{height:14px;background:#ffffff22;border-radius:8px;overflow:hidden}
-  .bar div{height:100%;background:linear-gradient(90deg,#6a5cff,#ff5fa2)}
-  pre{white-space:pre-wrap}
+  .bar{height:14px;background:rgba(255,255,255,.18);border-radius:8px;overflow:hidden}
+  .bar div{height:100%;background:linear-gradient(90deg,#6a5cff,#ff5fa2);transition:width .4s}
+  pre{white-space:pre-wrap;font-family:inherit}
 
-  nav{position:fixed;left:0;top:var(--bar);bottom:0;width:var(--side);
-    display:flex;flex-direction:column;justify-content:flex-start;gap:14px;padding:16px 12px;
-    background:#ffffff10;backdrop-filter:blur(16px);border-right:1px solid #ffffff22;
-    border-top-right-radius:28px}
-  nav button{padding:14px 6px;border:0;border-radius:16px;font-size:16px;cursor:pointer;
-    background:#ffffff18;color:#fff}
-  nav button.on{background:linear-gradient(135deg,#6a5cff,#ff5fa2)}
+  nav{position:fixed;left:var(--gap);top:calc(var(--bar) + var(--gap)*2);width:var(--side);
+    display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:30px;z-index:5}
+  nav button{padding:14px 4px;border:0;border-radius:20px;font-size:15px;cursor:pointer;
+    background:transparent;color:#fff;transition:.25s}
+  nav button.on{background:rgba(255,255,255,.28);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 14px rgba(0,0,0,.25)}
 
-  #askbar{position:fixed;left:0;right:0;top:0;height:var(--bar);z-index:6;
-    display:flex;align-items:center;gap:10px;padding:0 14px;
-    background:#ffffff10;backdrop-filter:blur(16px);border-bottom:1px solid #ffffff22}
-  #askbar input{margin:0;border-radius:30px;padding:12px 18px}
-  #askbar::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:3px;
+  #askbar{position:fixed;left:var(--gap);right:var(--gap);top:var(--gap);height:var(--bar);z-index:6;
+    display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:999px}
+  #askbar input{margin:0;border-radius:999px;padding:12px 18px;background:rgba(0,0,0,.25)}
+  #askbar::after{content:"";position:absolute;left:24px;right:24px;bottom:-1px;height:2px;border-radius:2px;
     background:linear-gradient(90deg,#00d4ff,#6a5cff,#ff5fa2,#ffb347,#00d4ff);
-    background-size:300% 100%;animation:glow 4s linear infinite;filter:blur(1px)}
+    background-size:300% 100%;animation:glow 4s linear infinite;filter:blur(.5px)}
   @keyframes glow{to{background-position:300% 0}}
-  #answer{position:fixed;left:calc(var(--side) + 14px);right:14px;top:calc(var(--bar) + 10px);
-    max-height:40vh;overflow:auto;display:none;z-index:5}
+
+  #answer{position:fixed;left:calc(var(--side) + 30px);right:var(--gap);top:calc(var(--bar) + 24px);
+    max-height:45vh;overflow:auto;display:none;z-index:7;border-radius:28px;padding:18px}
+  #answer .x{position:absolute;right:14px;top:10px;background:transparent;border:0;color:#fff;font-size:20px;cursor:pointer}
 </style>
 </head>
 <body>
-<div id="askbar">
-  <input id="askin" placeholder="問 AI 任何數學問題…">
+<div id="askbar" class="glass">
+  <input id="askin" placeholder="✨ 唔識就問 AI…">
   <button class="go" id="askgo">問</button>
 </div>
-<nav>
+<nav class="glass">
   <button data-p="home" class="on">主頁</button>
   <button data-p="learn">學習</button>
   <button data-p="stats">數據</button>
+  <button data-p="mapPage">腦圖</button>
+  <button data-p="quizPage">測驗</button>
 </nav>
-<div id="answer" class="card"></div>
+<div id="answer" class="glass">
+  <button class="x" onclick="this.parentElement.style.display='none'">×</button>
+  <div id="answerText"></div>
+</div>
 <main>
   <section id="home"></section>
   <section id="learn" hidden></section>
   <section id="stats" hidden></section>
+  <section id="mapPage" hidden></section>
+  <section id="quizPage" hidden></section>
 </main>
 
 <script>
@@ -65,10 +93,14 @@ const API_URL = "https://你的worker.workers.dev";
 const load = (k, d) => JSON.parse(localStorage.getItem(k) || JSON.stringify(d));
 const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const jparse = t => JSON.parse(t.slice(t.search(/[\[{]/), Math.max(t.lastIndexOf("]"), t.lastIndexOf("}")) + 1));
 
 let notes = load("notes", []);
 let log = load("log", []);
 let current = null;
+let charts = [];
+
+const noteOptions = () => notes.map((x, i) => `<option value="${i}">${esc(x.t)}</option>`).join("");
 
 async function ai(prompt) {
   const r = await fetch(API_URL, {
@@ -90,6 +122,7 @@ function streak() {
   return n;
 }
 
+/* ---------- 主頁 ---------- */
 function renderHome() {
   document.getElementById("home").innerHTML = `
     <div class="card"><h2>歡迎返嚟 👋</h2>
@@ -98,6 +131,7 @@ function renderHome() {
       <p>✅ 已做題目：<b>${log.length}</b></p></div>`;
 }
 
+/* ---------- 學習 ---------- */
 function renderLearn() {
   const el = document.getElementById("learn");
   el.innerHTML = `
@@ -127,7 +161,7 @@ function renderLearn() {
 async function makeQuiz(note) {
   const q = document.getElementById("quiz");
   q.innerHTML = `<div class="card">AI 出緊題目…</div>`;
-  const prompt = `你係一位數學老師。以下係學生嘅筆記同例題解法，請先理解解法，再出 1 條「類似但數字或情境唔同」嘅新題目。
+  const prompt = `你係一位老師。以下係學生嘅筆記同例題解法，請先理解解法，再出 1 條「類似但數字或情境唔同」嘅新題目。
 只輸出題目，唔好俾答案。用繁體中文。
 筆記：${note.n}
 例題與解法：${note.ex}`;
@@ -154,39 +188,187 @@ async function check() {
   log.push({day: new Date().toISOString().slice(0, 10), topic: current.note.t, right});
   save("log", log);
   fb.innerHTML = `<pre class="${right ? "ok" : "bad"}">${esc(text)}</pre>`;
-  renderHome(); renderStats();
+  renderHome();
 }
 
+/* ---------- 數據：圓形圖、直條圖、折線圖 ---------- */
 function renderStats() {
+  Chart.defaults.color = "#fff";
+  charts.forEach(c => c.destroy()); charts = [];
   const topics = {};
   log.forEach(l => {
     topics[l.topic] ??= {a: 0, r: 0};
     topics[l.topic].a++; if (l.right) topics[l.topic].r++;
   });
+  const names = Object.keys(topics);
   const total = log.length, ok = log.filter(l => l.right).length;
   document.getElementById("stats").innerHTML = `
-    <div class="card"><h3>總答對率：${total ? Math.round(ok / total * 100) : 0}%</h3></div>
-    <div class="card"><h3>各主題</h3>
-    ${Object.entries(topics).map(([k, v]) => {
-      const p = Math.round(v.r / v.a * 100);
-      return `<p>${esc(k)}：${v.r}/${v.a}（${p}%）</p><div class="bar"><div style="width:${p}%"></div></div>`;
-    }).join("") || "未有數據"}</div>`;
+    <div class="card"><h3>總答對率：${total ? Math.round(ok / total * 100) : 0}%（${ok}/${total}）</h3></div>
+    <div class="card"><h3>各主題做題比例</h3><canvas id="c1" height="200"></canvas></div>
+    <div class="card"><h3>各主題答對率 %</h3><canvas id="c2" height="200"></canvas></div>
+    <div class="card"><h3>最近 7 日做題數</h3><canvas id="c3" height="200"></canvas></div>`;
+  if (!total) return;
+  const colors = ["#6a5cff", "#ff5fa2", "#00d4ff", "#ffb347", "#5dffa0", "#c084fc"];
+  charts.push(new Chart(document.getElementById("c1"), {type: "pie", data: {labels: names,
+    datasets: [{data: names.map(n => topics[n].a), backgroundColor: colors}]}}));
+  charts.push(new Chart(document.getElementById("c2"), {type: "bar", data: {labels: names,
+    datasets: [{label: "答對率", data: names.map(n => Math.round(topics[n].r / topics[n].a * 100)),
+    backgroundColor: colors}]}, options: {scales: {y: {min: 0, max: 100}}}}));
+  const days = [...Array(7)].map((_, i) => {
+    const d = new Date(); d.setDate(d.getDate() - 6 + i); return d.toISOString().slice(0, 10);
+  });
+  charts.push(new Chart(document.getElementById("c3"), {type: "line", data: {labels: days.map(d => d.slice(5)),
+    datasets: [{label: "題數", data: days.map(d => log.filter(l => l.day === d).length),
+    borderColor: "#ff5fa2", tension: .3}]}}));
 }
 
+/* ---------- 腦圖 ---------- */
+let mind = load("mind", {t: "我的主題", c: []});
+let selP = "";
+const byPath = p => { let n = mind; if (p !== "") p.split(".").forEach(i => n = n.c[+i]); return n; };
+
+function layout(n, d, st, p) {
+  n.p = p; n.x = 20 + d * 200; n.w = Math.max(80, n.t.length * 16 + 24);
+  if (!n.c || !n.c.length) { n.y = st.y; st.y += 56; }
+  else {
+    n.c.forEach((ch, i) => layout(ch, d + 1, st, p === "" ? String(i) : p + "." + i));
+    n.y = (n.c[0].y + n.c[n.c.length - 1].y) / 2;
+  }
+  st.maxX = Math.max(st.maxX, n.x + n.w);
+}
+
+function renderMap() {
+  const st = {y: 30, maxX: 0};
+  layout(mind, 0, st, "");
+  let lines = "", boxes = "";
+  (function draw(n) {
+    (n.c || []).forEach(ch => {
+      const x1 = n.x + n.w, y1 = n.y, x2 = ch.x, y2 = ch.y, mx = (x1 + x2) / 2;
+      lines += `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" stroke="#ffffff88" fill="none" stroke-width="2"/>`;
+      draw(ch);
+    });
+    const on = n.p === selP;
+    boxes += `<g data-p="${n.p}" style="cursor:pointer">
+      <rect x="${n.x}" y="${n.y - 20}" width="${n.w}" height="40" rx="14"
+        fill="${on ? "#ff5fa2" : "#6a5cff"}" stroke="#fff" stroke-width="${on ? 3 : 1}"/>
+      <text x="${n.x + n.w / 2}" y="${n.y + 5}" fill="#fff" font-size="15" text-anchor="middle">${esc(n.t)}</text></g>`;
+  })(mind);
+  document.getElementById("mapPage").innerHTML = `
+    <div class="card"><h3>腦圖（撳一個框選取）</h3>
+      <button class="go" id="mAdd">加子節點</button>
+      <button class="go" id="mRen">改名</button>
+      <button id="mDel">刪除</button>
+      <hr style="opacity:.2">
+      <select id="mnote">${noteOptions()}</select>
+      <button class="go" id="mAi">AI 由筆記生成腦圖</button>
+      <div id="mmsg"></div></div>
+    <div class="card" style="overflow:auto">
+      <svg width="${st.maxX + 40}" height="${st.y + 20}">${lines}${boxes}</svg></div>`;
+  document.querySelectorAll("#mapPage g").forEach(g => g.onclick = () => { selP = g.dataset.p; renderMap(); });
+  document.getElementById("mAdd").onclick = () => {
+    const t = prompt("新節點名稱"); if (!t) return;
+    const n = byPath(selP); (n.c ??= []).push({t, c: []}); save("mind", mind); renderMap();
+  };
+  document.getElementById("mRen").onclick = () => {
+    const t = prompt("新名稱", byPath(selP).t); if (!t) return;
+    byPath(selP).t = t; save("mind", mind); renderMap();
+  };
+  document.getElementById("mDel").onclick = () => {
+    if (selP === "") return alert("根節點唔可以刪除");
+    const parts = selP.split("."), idx = +parts.pop();
+    byPath(parts.join(".")).c.splice(idx, 1); selP = ""; save("mind", mind); renderMap();
+  };
+  document.getElementById("mAi").onclick = async () => {
+    const note = notes[document.getElementById("mnote").value];
+    if (!note) return alert("先去「學習」加筆記");
+    const msg = document.getElementById("mmsg");
+    msg.textContent = "AI 整緊腦圖…";
+    try {
+      const t = await ai(`將以下筆記整理成腦圖，只輸出 JSON，格式 {"t":"主題","c":[{"t":"子主題","c":[]}]}，最多 3 層，每個節點文字短過 12 字，繁體中文。
+筆記：${note.n}
+例題：${note.ex}`);
+      mind = jparse(t); selP = ""; save("mind", mind); renderMap();
+    } catch (e) { msg.textContent = "出錯：" + e; }
+  };
+}
+
+/* ---------- 測驗：一題一題、即時回饋 ---------- */
+let qz = null;
+
+function renderQuiz() {
+  const el = document.getElementById("quizPage");
+  if (!qz) {
+    el.innerHTML = `<div class="card"><h3>開始測驗</h3>
+      <select id="qnote">${noteOptions()}</select>
+      <button class="go" id="qgo">AI 出 5 題</button><div id="qmsg"></div></div>`;
+    document.getElementById("qgo").onclick = startQuiz; return;
+  }
+  if (qz.done) {
+    el.innerHTML = `<div class="card"><h2>完成 🎉</h2>
+      <p>答對 ${qz.right} / ${qz.qs.length}</p><p>獲得 ${qz.xp} XP</p>
+      <button class="go" id="qagain">再嚟一次</button></div>`;
+    document.getElementById("qagain").onclick = () => { qz = null; renderQuiz(); }; return;
+  }
+  const q = qz.qs[qz.i], pk = qz.picked;
+  el.innerHTML = `<div class="card">
+    <div class="bar"><div style="width:${qz.i / qz.qs.length * 100}%"></div></div>
+    <p>${"❤️".repeat(qz.hearts)} ｜ ⭐ ${qz.xp} XP ｜ 第 ${qz.i + 1}/${qz.qs.length} 題</p>
+    <h3>${esc(q.q)}</h3>
+    ${q.options.map((o, k) => {
+      let bg = "rgba(255,255,255,.15)";
+      if (pk !== null) bg = k === q.answer ? "#1f9d55" : (k === pk ? "#c62828" : bg);
+      return `<button data-k="${k}" style="display:block;width:100%;margin:8px 0;padding:14px;border:1px solid rgba(255,255,255,.3);border-radius:16px;font-size:16px;color:#fff;background:${bg}">${esc(o)}</button>`;
+    }).join("")}
+    ${pk !== null ? `<p class="${pk === q.answer ? "ok" : "bad"}">${pk === q.answer ? "正確！" : "唔啱喎。"} ${esc(q.why)}</p>
+      <button class="go" id="qnext">繼續</button>` : ""}</div>`;
+  el.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
+    if (qz.picked !== null) return;
+    const k = +b.dataset.k; qz.picked = k;
+    const right = k === q.answer;
+    if (right) { qz.xp += 10; qz.right++; } else qz.hearts--;
+    log.push({day: new Date().toISOString().slice(0, 10), topic: qz.note.t, right});
+    save("log", log); renderQuiz();
+  });
+  if (pk !== null) document.getElementById("qnext").onclick = () => {
+    qz.i++; qz.picked = null;
+    if (qz.i >= qz.qs.length || qz.hearts <= 0) qz.done = true;
+    renderQuiz();
+  };
+}
+
+async function startQuiz() {
+  const note = notes[document.getElementById("qnote").value];
+  if (!note) return alert("先去「學習」加筆記");
+  const msg = document.getElementById("qmsg");
+  msg.textContent = "AI 出緊題目…";
+  try {
+    const t = await ai(`你係老師。根據以下筆記同例題，出 5 題「類似但唔同數字或情境」嘅四選一選擇題，由易到難。
+只輸出 JSON 陣列，格式 [{"q":"題目","options":["A","B","C","D"],"answer":0,"why":"一句解釋"}]，answer 係正確選項嘅序號 0-3。繁體中文。
+筆記：${note.n}
+例題與解法：${note.ex}`);
+    qz = {note, qs: jparse(t), i: 0, hearts: 3, xp: 0, right: 0, picked: null, done: false};
+    renderQuiz();
+  } catch (e) { msg.textContent = "出錯：" + e; }
+}
+
+/* ---------- 切換頁面 ---------- */
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
   document.querySelectorAll("main section").forEach(s => s.hidden = s.id !== b.dataset.p);
-  ({home: renderHome, learn: renderLearn, stats: renderStats})[b.dataset.p]();
+  ({home: renderHome, learn: renderLearn, stats: renderStats,
+    mapPage: renderMap, quizPage: renderQuiz})[b.dataset.p]();
 });
 
+/* ---------- AI 問答框 ---------- */
 document.getElementById("askgo").onclick = async () => {
   const q = document.getElementById("askin").value.trim();
   if (!q) return;
   const box = document.getElementById("answer");
+  const txt = document.getElementById("answerText");
   box.style.display = "block";
-  box.textContent = "思考中…";
-  try { box.innerHTML = "<pre>" + esc(await ai("用繁體中文簡單解答這個數學問題：" + q)) + "</pre>"; }
-  catch (e) { box.textContent = "出錯：" + e; }
+  txt.textContent = "思考中…";
+  try { txt.innerHTML = "<pre>" + esc(await ai("你係親切嘅學習助手，用繁體中文簡單清楚咁解答：" + q)) + "</pre>"; }
+  catch (e) { txt.textContent = "出錯：" + e; }
 };
 
 renderHome();
