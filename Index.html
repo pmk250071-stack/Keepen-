@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的數學學習站</title>
+<style>
+  :root{--bar:64px;--side:96px}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;font-family:sans-serif;color:#fff;
+    background:radial-gradient(circle at 80% 90%,#1b1f4a,#07070f 70%)}
+  main{padding:calc(var(--bar) + 20px) 20px 20px calc(var(--side) + 20px);max-width:900px}
+  .card{background:#ffffff14;backdrop-filter:blur(12px);border:1px solid #ffffff22;
+    border-radius:18px;padding:16px;margin-bottom:14px}
+  textarea,input{width:100%;padding:8px;margin:6px 0;border:1px solid #ffffff44;
+    border-radius:10px;font-size:15px;background:#00000055;color:#fff}
+  textarea{min-height:90px}
+  .go{background:linear-gradient(90deg,#6a5cff,#ff5fa2);color:#fff;border:0;
+    padding:10px 16px;border-radius:12px;cursor:pointer}
+  .ok{color:#5dffa0}.bad{color:#ff7b7b}
+  .bar{height:14px;background:#ffffff22;border-radius:8px;overflow:hidden}
+  .bar div{height:100%;background:linear-gradient(90deg,#6a5cff,#ff5fa2)}
+  pre{white-space:pre-wrap}
+
+  nav{position:fixed;left:0;top:var(--bar);bottom:0;width:var(--side);
+    display:flex;flex-direction:column;justify-content:flex-start;gap:14px;padding:16px 12px;
+    background:#ffffff10;backdrop-filter:blur(16px);border-right:1px solid #ffffff22;
+    border-top-right-radius:28px}
+  nav button{padding:14px 6px;border:0;border-radius:16px;font-size:16px;cursor:pointer;
+    background:#ffffff18;color:#fff}
+  nav button.on{background:linear-gradient(135deg,#6a5cff,#ff5fa2)}
+
+  #askbar{position:fixed;left:0;right:0;top:0;height:var(--bar);z-index:6;
+    display:flex;align-items:center;gap:10px;padding:0 14px;
+    background:#ffffff10;backdrop-filter:blur(16px);border-bottom:1px solid #ffffff22}
+  #askbar input{margin:0;border-radius:30px;padding:12px 18px}
+  #askbar::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:3px;
+    background:linear-gradient(90deg,#00d4ff,#6a5cff,#ff5fa2,#ffb347,#00d4ff);
+    background-size:300% 100%;animation:glow 4s linear infinite;filter:blur(1px)}
+  @keyframes glow{to{background-position:300% 0}}
+  #answer{position:fixed;left:calc(var(--side) + 14px);right:14px;top:calc(var(--bar) + 10px);
+    max-height:40vh;overflow:auto;display:none;z-index:5}
+</style>
+</head>
+<body>
+<div id="askbar">
+  <input id="askin" placeholder="問 AI 任何數學問題…">
+  <button class="go" id="askgo">問</button>
+</div>
+<nav>
+  <button data-p="home" class="on">主頁</button>
+  <button data-p="learn">學習</button>
+  <button data-p="stats">數據</button>
+</nav>
+<div id="answer" class="card"></div>
+<main>
+  <section id="home"></section>
+  <section id="learn" hidden></section>
+  <section id="stats" hidden></section>
+</main>
+
+<script>
+const API_URL = "https://你的worker.workers.dev";
+
+const load = (k, d) => JSON.parse(localStorage.getItem(k) || JSON.stringify(d));
+const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+let notes = load("notes", []);
+let log = load("log", []);
+let current = null;
+
+async function ai(prompt) {
+  const r = await fetch(API_URL, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({prompt})
+  });
+  const j = await r.json();
+  return j.text;
+}
+
+function streak() {
+  const days = [...new Set(log.map(l => l.day))];
+  let n = 0, d = new Date();
+  for (;;) {
+    const s = d.toISOString().slice(0, 10);
+    if (days.includes(s)) { n++; d.setDate(d.getDate() - 1); } else break;
+  }
+  return n;
+}
+
+function renderHome() {
+  document.getElementById("home").innerHTML = `
+    <div class="card"><h2>歡迎返嚟 👋</h2>
+      <p>🔥 連續學習：<b>${streak()}</b> 日</p>
+      <p>📒 筆記數量：<b>${notes.length}</b></p>
+      <p>✅ 已做題目：<b>${log.length}</b></p></div>`;
+}
+
+function renderLearn() {
+  const el = document.getElementById("learn");
+  el.innerHTML = `
+    <div class="card"><h3>新增筆記 + 例題</h3>
+      <input id="t" placeholder="標題，例如：二次方程">
+      <textarea id="n" placeholder="筆記內容"></textarea>
+      <textarea id="ex" placeholder="例題同解法（貼你課本嘅例題同步驟）"></textarea>
+      <button class="go" id="add">儲存</button></div>
+    <div class="card"><h3>我的筆記</h3>
+      ${notes.map((x, i) => `<p><b>${esc(x.t)}</b>
+        <button class="go" data-i="${i}">出類似題目</button>
+        <button data-d="${i}">刪除</button></p>`).join("") || "未有筆記"}</div>
+    <div id="quiz"></div>`;
+
+  document.getElementById("add").onclick = () => {
+    const t = document.getElementById("t").value.trim();
+    if (!t) return;
+    notes.push({t, n: document.getElementById("n").value, ex: document.getElementById("ex").value});
+    save("notes", notes); renderLearn(); renderHome();
+  };
+  el.querySelectorAll("[data-d]").forEach(b => b.onclick = () => {
+    notes.splice(b.dataset.d, 1); save("notes", notes); renderLearn();
+  });
+  el.querySelectorAll("[data-i]").forEach(b => b.onclick = () => makeQuiz(notes[b.dataset.i]));
+}
+
+async function makeQuiz(note) {
+  const q = document.getElementById("quiz");
+  q.innerHTML = `<div class="card">AI 出緊題目…</div>`;
+  const prompt = `你係一位數學老師。以下係學生嘅筆記同例題解法，請先理解解法，再出 1 條「類似但數字或情境唔同」嘅新題目。
+只輸出題目，唔好俾答案。用繁體中文。
+筆記：${note.n}
+例題與解法：${note.ex}`;
+  try {
+    const question = await ai(prompt);
+    current = {note, question};
+    q.innerHTML = `<div class="card"><h3>${esc(note.t)} – 練習</h3>
+      <pre>${esc(question)}</pre>
+      <textarea id="ans" placeholder="寫低你嘅答案同步驟"></textarea>
+      <button class="go" id="chk">交卷批改</button>
+      <div id="fb"></div></div>`;
+    document.getElementById("chk").onclick = check;
+  } catch (e) { q.innerHTML = `<div class="card bad">出錯：${e}</div>`; }
+}
+
+async function check() {
+  const fb = document.getElementById("fb");
+  fb.textContent = "批改中…";
+  const prompt = `題目：${current.question}
+學生答案：${document.getElementById("ans").value}
+請批改。第一行只寫「正確」或「錯誤」，之後用繁體中文簡短講解正確解法。`;
+  const text = await ai(prompt);
+  const right = text.trim().startsWith("正確");
+  log.push({day: new Date().toISOString().slice(0, 10), topic: current.note.t, right});
+  save("log", log);
+  fb.innerHTML = `<pre class="${right ? "ok" : "bad"}">${esc(text)}</pre>`;
+  renderHome(); renderStats();
+}
+
+function renderStats() {
+  const topics = {};
+  log.forEach(l => {
+    topics[l.topic] ??= {a: 0, r: 0};
+    topics[l.topic].a++; if (l.right) topics[l.topic].r++;
+  });
+  const total = log.length, ok = log.filter(l => l.right).length;
+  document.getElementById("stats").innerHTML = `
+    <div class="card"><h3>總答對率：${total ? Math.round(ok / total * 100) : 0}%</h3></div>
+    <div class="card"><h3>各主題</h3>
+    ${Object.entries(topics).map(([k, v]) => {
+      const p = Math.round(v.r / v.a * 100);
+      return `<p>${esc(k)}：${v.r}/${v.a}（${p}%）</p><div class="bar"><div style="width:${p}%"></div></div>`;
+    }).join("") || "未有數據"}</div>`;
+}
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("main section").forEach(s => s.hidden = s.id !== b.dataset.p);
+  ({home: renderHome, learn: renderLearn, stats: renderStats})[b.dataset.p]();
+});
+
+document.getElementById("askgo").onclick = async () => {
+  const q = document.getElementById("askin").value.trim();
+  if (!q) return;
+  const box = document.getElementById("answer");
+  box.style.display = "block";
+  box.textContent = "思考中…";
+  try { box.innerHTML = "<pre>" + esc(await ai("用繁體中文簡單解答這個數學問題：" + q)) + "</pre>"; }
+  catch (e) { box.textContent = "出錯：" + e; }
+};
+
+renderHome();
+</script>
+</body>
+</html>
