@@ -1,367 +1,1386 @@
 <!DOCTYPE html>
-<html lang="zh-HK">
+<html lang="zh-HK" data-theme="light" data-density="compact">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dynamic Expression</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<style>
-@property --side{syntax:"<length>";inherits:true;initial-value:88px}
-:root{--side:88px;--bar:68px;--frame:#16181D;--bg:#0E0F12;--s2:#1E2128;--line:#2A2E36;--tx:#ECEEF2;--tx2:#9AA1AD;--tx3:#666C78;
-  --blue:#8AB8FF;--green:#7EE0A3;--red:#FF8A80;--orange:#FFB36B;--spring:cubic-bezier(.34,1.56,.64,1);
-  --mono:ui-monospace,"SF Mono",Menlo,monospace;transition:--side .5s var(--spring)}
-html.drag{transition:none}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%}
-body{background:var(--frame);color:var(--tx);overflow:hidden;
-  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang HK","Noto Sans TC",sans-serif}
-.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
-.mut{color:var(--tx2)}
-.k{font-size:11px;letter-spacing:.12em;color:var(--tx3);text-transform:uppercase;margin-bottom:8px}
-h2,h3{margin:0 0 8px;font-weight:600}
-pre{white-space:pre-wrap;font-family:inherit;margin:0;line-height:1.6}
-:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DYNAMIC EXPRESSION</title>
+  <style>
+    :root {
+      --bg: #f2f2f5;
+      --bg-orb-1: rgba(255, 255, 255, 0.9);
+      --bg-orb-2: rgba(212, 212, 218, 0.55);
+      --bg-orb-3: rgba(226, 224, 220, 0.48);
 
-#top{position:fixed;left:0;top:0;right:0;height:var(--bar);display:flex;align-items:center;gap:16px;padding-right:16px;z-index:5}
-#brand{width:var(--side);display:flex;justify-content:center;flex:none}
-.mark{width:26px;height:26px;border-radius:50%;border:2px solid var(--blue);position:relative}
-.mark::after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--blue)}
-#ttl small{display:block;font-size:10px;letter-spacing:.2em;color:var(--tx3)}
-#ptitle{font-size:20px;font-weight:600}
-.sp{flex:1}
-#ask{display:flex;align-items:center;gap:8px;width:min(460px,50vw);background:var(--bg);border:1px solid var(--line);
-  border-radius:999px;padding:4px 4px 4px 18px;transition:border-color .2s,box-shadow .2s}
-#ask:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(138,184,255,.18)}
-#ask input{border:0;margin:0;padding:8px 0;background:transparent;box-shadow:none}
-#ask button{width:36px;height:36px;border-radius:50%;border:0;background:var(--blue);color:#0E0F12;display:grid;place-items:center;
-  cursor:pointer;transition:transform .15s var(--spring)}
-#ask button:active{transform:scale(.9)}
+      --surface: rgba(255, 255, 255, 0.72);
+      --surface-hover: rgba(255, 255, 255, 0.9);
+      --surface-solid: #ffffff;
+      --border: rgba(255, 255, 255, 0.88);
+      --border-subtle: rgba(0, 0, 0, 0.06);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.045), 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-focus: 0 18px 42px rgba(0, 0, 0, 0.09);
 
-#side{position:fixed;left:0;top:var(--bar);bottom:0;width:var(--side);z-index:4;padding-top:14px;overflow:hidden}
-#navwrap{position:relative;height:216px}
-#ind{position:absolute;left:18px;top:0;width:52px;height:52px;border-radius:50%;background:var(--blue);transition:transform .55s var(--spring)}
-.nb{position:relative;z-index:1;display:flex;align-items:center;gap:14px;height:52px;margin-bottom:20px;padding:0 0 0 18px;width:100%;
-  border:0;background:none;color:var(--tx2);cursor:pointer;font:inherit}
-.nb .ic{width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;transition:color .3s,background .3s}
-.nb:not(.on):hover .ic{background:var(--s2)}
-.nb.on{color:var(--tx)}
-.nb.on .ic{color:#0E0F12}
-.nb .lb{opacity:0;white-space:nowrap;font-size:15px;transition:opacity .25s}
-body.exp .nb .lb{opacity:1}
-svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#grip{position:absolute;left:0;right:0;bottom:18px;height:48px;display:flex;justify-content:center;align-items:center;touch-action:none;cursor:ew-resize}
-#grip i{width:5px;height:34px;border-radius:3px;background:var(--line);transition:background .2s,height .2s}
-#grip:hover i,html.drag #grip i{background:var(--tx3);height:44px}
+      --text: #1d1d1f;
+      --text-secondary: #6e6e73;
+      --text-tertiary: #8e8e93;
 
-#stage{position:fixed;left:var(--side);top:var(--bar);right:0;bottom:0;background:var(--bg);border-top-left-radius:30px;
-  border:1px solid var(--line);border-right:0;border-bottom:0;overflow:auto;padding:28px;-webkit-overflow-scrolling:touch}
-main{max-width:1000px}
-section{display:none}
-section.on{display:block;animation:enter .45s cubic-bezier(.2,.8,.2,1)}
-.pin{animation:enter .4s cubic-bezier(.2,.8,.2,1)}
-@keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+      --accent: #2c2c2e;
+      --accent-soft: rgba(44, 44, 46, 0.08);
+      --ring-track: rgba(0, 0, 0, 0.07);
+      --ring-fill: #1d1d1f;
+      --dot-active: #1d1d1f;
+      --focus-rim: rgba(29, 29, 31, 0.28);
 
-.card{background:var(--frame);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:16px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
-.grid2>.card{margin:0}
-.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
-.grid4>.card{margin:0}
-@media(max-width:820px){.grid2{grid-template-columns:1fr}.grid4{grid-template-columns:1fr 1fr}}
-.big{font-size:38px;font-weight:600;margin:2px 0 8px}
-.big span{font-size:16px;color:var(--tx2);font-weight:400}
-.ringcard{display:flex;gap:20px;align-items:center}
-.ringcard>div:last-child{flex:1}
-.row{display:flex;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
-.row:last-child{border:0}
-.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;background:rgba(138,184,255,.12);color:var(--blue)}
-.chip.o{background:rgba(255,179,107,.12);color:var(--orange)}
-.cv{position:relative;height:240px}
+      --track-bg: rgba(248, 248, 250, 0.82);
+      --track-groove: rgba(0, 0, 0, 0.08);
+      --ball-bg: radial-gradient(circle at 32% 28%, #ffffff 0%, #e9e9ee 58%, #d1d1d6 100%);
+      --ball-active-bg: radial-gradient(circle at 32% 28%, #48484a 0%, #1c1c1e 72%, #000000 100%);
+      --ball-shadow: 0 4px 12px rgba(0, 0, 0, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+      --ball-text: #1d1d1f;
 
-.btn{border:0;border-radius:999px;padding:10px 18px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;background:var(--blue);
-  color:#0E0F12;transition:transform .15s var(--spring),filter .2s,background .2s}
-.btn:hover{filter:brightness(1.08)}
-.btn:active{transform:scale(.96)}
-.btn.ghost{background:transparent;color:var(--tx);border:1px solid var(--line)}
-.btn.ghost:hover{background:var(--s2);filter:none}
-.btn.sm{padding:6px 12px;font-size:13px}
-.btn[disabled]{opacity:.35;pointer-events:none}
-input,textarea,select{width:100%;margin:6px 0;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);
-  color:var(--tx);font:inherit;font-size:15px;outline:none;transition:border-color .2s,box-shadow .2s}
-input:focus,textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(138,184,255,.18)}
-select{width:auto;min-width:220px;margin-right:8px}
-textarea{min-height:92px;resize:vertical}
-.shake{animation:shake .22s}
-@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+      --radius: 24px;
+      --t-size: 48px;
+      --ball-size: 38px;
+      --v-len: 232px;
+      --h-len: 360px;
+    }
 
-.tabs{position:relative;display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:20px}
-.tab{background:none;border:0;color:var(--tx2);font:inherit;padding:10px 16px;cursor:pointer;transition:color .2s}
-.tab.on{color:var(--tx)}
-.tabind{position:absolute;bottom:-1px;left:0;width:0;height:2px;background:var(--blue);border-radius:2px;
-  transition:left .45s var(--spring),width .45s var(--spring)}
+    html[data-theme="dark"] {
+      --bg: #0c0c0e;
+      --bg-orb-1: rgba(58, 58, 62, 0.45);
+      --bg-orb-2: rgba(38, 38, 42, 0.65);
+      --bg-orb-3: rgba(70, 68, 65, 0.28);
 
-.rl{margin:14px 0 20px}
-.rl-head{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--tx2);margin-bottom:28px}
-.rl-head b{color:var(--tx);font-size:18px;font-weight:600}
-.rl-track{position:relative;height:60px;border-radius:16px;background:#050608;border:1px solid var(--line);touch-action:none;
-  cursor:grab;user-select:none;-webkit-user-select:none;transition:border-color .2s}
-.rl-track.on{cursor:grabbing;border-color:#3a4050}
-.rl-t{position:absolute;bottom:0;width:1px;height:9px;background:var(--tx3)}
-.rl-t.m{height:18px;background:var(--tx2)}
-.rl-thumb{position:absolute;left:0;top:10px;width:30px;height:40px;border-radius:12px;background:linear-gradient(#F4F5F7,#D6D9DF);
-  box-shadow:0 6px 16px rgba(0,0,0,.55),inset 0 1px 0 #fff;will-change:transform;display:grid;place-items:center}
-.rl-thumb::after{content:"";width:2px;height:20px;border-radius:2px;background:var(--blue)}
-.rl-tip{position:absolute;bottom:48px;left:50%;transform:translateX(-50%);padding:3px 9px;border-radius:8px;background:var(--s2);
-  border:1px solid var(--line);font-size:12px;font-style:normal;color:var(--tx);white-space:nowrap;opacity:0;transition:opacity .2s}
-.rl-track.on .rl-tip{opacity:1}
-.rl-ends{display:flex;justify-content:space-between;font-size:12px;color:var(--tx3);margin-top:6px;padding:0 6px}
+      --surface: rgba(28, 28, 31, 0.72);
+      --surface-hover: rgba(40, 40, 44, 0.86);
+      --surface-solid: #1c1c1e;
+      --border: rgba(255, 255, 255, 0.12);
+      --border-subtle: rgba(255, 255, 255, 0.06);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-focus: 0 20px 44px rgba(0, 0, 0, 0.65);
 
-.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--bg);
-  color:var(--tx);font:inherit;font-size:16px;cursor:pointer;transition:transform .15s var(--spring),border-color .2s,background .2s}
-.opt:hover{border-color:var(--tx3)}
-.opt:active{transform:scale(.985)}
-.opt.ok{border-color:var(--green);background:rgba(126,224,163,.12)}
-.opt.no{border-color:var(--red);background:rgba(255,138,128,.12)}
-.pg{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
-.pg i{display:block;height:100%;background:var(--blue);border-radius:3px}
-.hd{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--line);margin-right:5px;transition:background .3s}
-.hd.on{background:var(--red)}
-.skel{height:16px;border-radius:8px;margin:10px 0;background:linear-gradient(90deg,var(--line),#343945,var(--line));background-size:200% 100%;animation:sk 1.2s linear infinite}
-.skel.s2{width:60%}
-@keyframes sk{to{background-position:-200% 0}}
+      --text: #f5f5f7;
+      --text-secondary: #a1a1a6;
+      --text-tertiary: #6e6e73;
 
-#answer{position:fixed;right:20px;top:calc(var(--bar) + 12px);width:min(520px,calc(100vw - var(--side) - 40px));max-height:50vh;overflow:auto;
-  display:none;z-index:9;background:var(--s2);border:1px solid var(--line);border-radius:22px;padding:18px 20px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
-#answer.on{display:block;animation:enter .35s}
-#answer .x{position:absolute;right:12px;top:8px;background:none;border:0;color:var(--tx2);font-size:22px;cursor:pointer}
-@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-</style>
+      --accent: #f5f5f7;
+      --accent-soft: rgba(255, 255, 255, 0.12);
+      --ring-track: rgba(255, 255, 255, 0.12);
+      --ring-fill: #f5f5f7;
+      --dot-active: #f5f5f7;
+      --focus-rim: rgba(245, 245, 247, 0.36);
+
+      --track-bg: rgba(32, 32, 36, 0.82);
+      --track-groove: rgba(255, 255, 255, 0.14);
+      --ball-bg: radial-gradient(circle at 32% 28%, #636366 0%, #3a3a3c 60%, #1c1c1e 100%);
+      --ball-active-bg: radial-gradient(circle at 32% 28%, #ffffff 0%, #d1d1d6 68%, #a1a1a6 100%);
+      --ball-shadow: 0 5px 14px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+      --ball-text: #f5f5f7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang HK", "Helvetica Neue", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      transition: background-color 0.38s ease, color 0.32s ease;
+      overflow-x: hidden;
+    }
+
+    /* 克制柔光背景層（非藍光，純中性銀灰質感） */
+    .ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      transition: background 0.4s ease;
+    }
+    .orb-1 {
+      width: 55vw;
+      height: 55vw;
+      max-width: 680px;
+      max-height: 680px;
+      top: -18vw;
+      right: -8vw;
+      background: var(--bg-orb-1);
+    }
+    .orb-2 {
+      width: 48vw;
+      height: 48vw;
+      max-width: 560px;
+      max-height: 560px;
+      bottom: -14vw;
+      left: 6vw;
+      background: var(--bg-orb-2);
+    }
+    .orb-3 {
+      width: 38vw;
+      height: 38vw;
+      max-width: 440px;
+      max-height: 440px;
+      top: 32%;
+      left: 40%;
+      background: var(--bg-orb-3);
+    }
+
+    /* 主容器 */
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 28px 120px 84px;
+    }
+
+    /* 頂部極簡狀態列 */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 26px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      letter-spacing: 0.02em;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      -webkit-backdrop-filter: blur(22px);
+      backdrop-filter: blur(22px);
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--dot-active);
+      opacity: 0.7;
+    }
+    .status-sep {
+      opacity: 0.3;
+    }
+
+    /* 正方形視窗 Bento Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius);
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      -webkit-backdrop-filter: blur(24px);
+      backdrop-filter: blur(24px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+      transition:
+        transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.32s ease,
+        box-shadow 0.32s ease,
+        border-color 0.32s ease,
+        background-color 0.25s ease,
+        filter 0.32s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      background: var(--surface-hover);
+      box-shadow: var(--shadow-focus);
+    }
+
+    .card:active {
+      transform: scale(0.975);
+    }
+
+    .card.is-dimmed {
+      opacity: 0.24;
+      transform: scale(0.95);
+      filter: grayscale(0.6);
+    }
+
+    .card.is-focused {
+      border-color: var(--focus-rim);
+      box-shadow: var(--shadow-focus), 0 0 0 1px var(--focus-rim);
+      transform: translateY(-3px) scale(1.015);
+    }
+
+    /* 細微邊角光澤 */
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      border: 1px solid var(--border-subtle);
+      opacity: 0.7;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-label-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .card-kicker {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 迷你圓環進度 */
+    .ring-wrap {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+    .ring-wrap svg {
+      width: 34px;
+      height: 34px;
+      transform: rotate(-90deg);
+    }
+    .ring-bg {
+      fill: none;
+      stroke: var(--ring-track);
+      stroke-width: 3;
+    }
+    .ring-fg {
+      fill: none;
+      stroke: var(--ring-fill);
+      stroke-width: 3;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.5s ease;
+    }
+    .ring-dot {
+      position: absolute;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 卡片大數字 */
+    .card-main {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .big-stat {
+      font-size: clamp(28px, 3.3vw, 38px);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .big-unit {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      margin-left: 3px;
+    }
+
+    .card-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    /* 詳細模式先顯示嘅進度條 */
+    .detail-extra {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    html[data-density="detail"] .detail-extra {
+      display: flex;
+    }
+
+    .mini-bar-track {
+      height: 4px;
+      border-radius: 999px;
+      background: var(--ring-track);
+      overflow: hidden;
+    }
+    .mini-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--ring-fill);
+      opacity: 0.85;
+    }
+    .mini-foot {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-tertiary);
+    }
+
+    /* L 型三粒波波總控軌道（貼住左下角，只放 3 粒波波） */
+    .l-track {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      width: var(--h-len);
+      height: var(--v-len);
+      z-index: 50;
+      pointer-events: none;
+      filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.14));
+      transition: filter 0.3s ease;
+    }
+    html[data-theme="dark"] .l-track {
+      filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.6));
+    }
+
+    .l-arm {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      background: var(--track-bg);
+      -webkit-backdrop-filter: blur(26px);
+      backdrop-filter: blur(26px);
+      border-radius: calc(var(--t-size) / 2);
+      pointer-events: auto;
+      transition: background-color 0.3s ease;
+    }
+    .l-arm-v {
+      width: var(--t-size);
+      height: var(--v-len);
+    }
+    .l-arm-h {
+      width: var(--h-len);
+      height: var(--t-size);
+    }
+
+    /* 軌道入面好淡嘅滑槽線 */
+    .l-groove-v {
+      position: absolute;
+      left: calc(var(--t-size) / 2 - 1px);
+      bottom: calc(var(--t-size) + 20px);
+      top: 22px;
+      width: 2px;
+      border-radius: 2px;
+      background: var(--track-groove);
+      pointer-events: none;
+    }
+    .l-groove-h {
+      position: absolute;
+      bottom: calc(var(--t-size) / 2 - 1px);
+      left: calc(var(--t-size) + 22px);
+      right: 22px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--track-groove);
+      pointer-events: none;
+    }
+    /* 分隔小點（區分波 2 與波 3 範圍，保持簡潔） */
+    .l-divider {
+      position: absolute;
+      bottom: calc(var(--t-size) / 2 - 5px);
+      width: 2px;
+      height: 10px;
+      border-radius: 2px;
+      background: var(--track-groove);
+      pointer-events: none;
+    }
+
+    /* 三粒可推／可撳波波 */
+    .ball {
+      position: absolute;
+      width: var(--ball-size);
+      height: var(--ball-size);
+      border-radius: 50%;
+      background: var(--ball-bg);
+      box-shadow: var(--ball-shadow);
+      cursor: grab;
+      pointer-events: auto;
+      touch-action: none;
+      display: grid;
+      place-items: center;
+      transition:
+        left 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        bottom 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+        background 0.25s ease;
+    }
+    .ball::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ball-text);
+      opacity: 0.45;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .ball.is-active-ball {
+      background: var(--ball-active-bg);
+    }
+    .ball.is-active-ball::before {
+      opacity: 0.9;
+      background: #ffffff;
+    }
+    html[data-theme="dark"] .ball.is-active-ball::before {
+      background: #1c1c1e;
+    }
+    .ball.is-dragging {
+      cursor: grabbing;
+      transition: transform 0.14s ease, background 0.2s ease;
+      transform: scale(1.12);
+      z-index: 60;
+    }
+
+    /* 推動時先會輕輕浮現嘅微型標籤 */
+    .ball-toast {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 70;
+      pointer-events: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-solid);
+      color: var(--text);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translate(-50%, -100%) scale(0.94);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .ball-toast.show {
+      opacity: 1;
+      transform: translate(-50%, -100%) scale(1);
+    }
+
+    /* 撳視窗先彈出嘅懸浮詳情頁（唔會長駐霸位） */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.24);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    html[data-theme="dark"] .overlay {
+      background: rgba(0, 0, 0, 0.56);
+    }
+    .overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 440px;
+      border-radius: 28px;
+      padding: 26px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.22);
+      transform: translateY(14px) scale(0.96);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .overlay.open .sheet {
+      transform: translateY(0) scale(1);
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .sheet-kicker {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+    }
+    .sheet-title {
+      font-size: 22px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      margin-top: 2px;
+    }
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent-soft);
+      color: var(--text);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .close-btn:hover {
+      opacity: 0.8;
+    }
+
+    .sheet-body {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .demo-note {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      text-align: center;
+    }
+
+    .sheet-box {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    .sheet-textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.5;
+      resize: none;
+      outline: none;
+    }
+
+    /* 單詞卡翻面互動 */
+    .flashcard {
+      min-height: 144px;
+      border-radius: 20px;
+      padding: 22px;
+      background: var(--bg);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      gap: 8px;
+      transition: transform 0.2s ease;
+    }
+    .flashcard:active {
+      transform: scale(0.98);
+    }
+    .fc-word {
+      font-size: 24px;
+      font-weight: 650;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+    .fc-hint {
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+    }
+    .btn {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: none;
+      background: var(--accent-soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn.primary {
+      background: var(--accent);
+      color: var(--surface-solid);
+    }
+
+    .quiz-opt {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .quiz-opt.correct {
+      border-color: var(--text);
+      background: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    /* 響應式：iPad 直向同手機排版 */
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .shell {
+        padding: 22px 20px 110px 76px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      :root {
+        --radius: 20px;
+        --t-size: 46px;
+        --ball-size: 36px;
+        --v-len: 196px;
+        --h-len: 292px;
+      }
+      .shell {
+        padding: 18px 14px 106px 68px;
+      }
+      .topbar {
+        margin-bottom: 18px;
+      }
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .card {
+        padding: 15px;
+      }
+      .card-title {
+        font-size: 13.5px;
+      }
+      .big-stat {
+        font-size: 26px;
+      }
+      .ring-wrap, .ring-wrap svg {
+        width: 28px;
+        height: 28px;
+      }
+      .l-track {
+        left: 10px;
+        bottom: 10px;
+      }
+    }
+  </style>
 </head>
 <body>
-<header id="top">
-  <div id="brand"><div class="mark"></div></div>
-  <div id="ttl"><small class="mono">DYNAMIC EXPRESSION</small><b id="ptitle">主頁</b></div>
-  <span class="sp"></span>
-  <form id="ask"><input id="askin" placeholder="唔識就問 AI…" autocomplete="off">
-    <button type="submit" aria-label="問"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
-</header>
-
-<aside id="side">
-  <div id="navwrap">
-    <div id="ind"></div>
-    <button class="nb on" data-p="home" title="主頁"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span><span class="lb">主頁</span></button>
-    <button class="nb" data-p="learn" title="學習"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 4v16"/></svg></span><span class="lb">學習</span></button>
-    <button class="nb" data-p="stats" title="數據"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span><span class="lb">數據</span></button>
+  <div class="ambient" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
   </div>
-  <div id="grip" title="拉開或收埋選單"><i></i></div>
-</aside>
 
-<div id="stage"><main>
-  <section id="home" class="on"></section>
-  <section id="learn"></section>
-  <section id="stats"></section>
-</main></div>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-title">DYNAMIC EXPRESSION</div>
+        <div class="brand-sub">AI 主頁 · 互動預覽（暫未啟用儲存）</div>
+      </div>
+      <div class="status-pill" id="statusPill">
+        <span class="status-dot"></span>
+        <span id="stateSummary">全部 · 總覽 · 簡約淺色</span>
+      </div>
+    </header>
 
-<div id="answer"><button class="x" onclick="document.getElementById('answer').classList.remove('on')">×</button><div id="answerText"></div></div>
+    <section class="grid" id="widgetGrid">
+      <!-- 1. 時間／幾時 -->
+      <article class="card" data-id="time" data-status="active" data-cats="time">
+        <div class="card-head">
+          <div class="card-label-group">
+            <span class="card-kicker">Schedule</span>
+            <h2 class="card-title">時間／安排</h2>
+          </div>
+          <div class="ring-wrap">
+            <svg viewBox="0 0 36 36">
+              <circle class="ring-bg" cx="18" cy="18" r="14"></circle>
+              <circle class="ring-fg" cx="18" cy="18" r="14" stroke-dasharray="87.96" stroke-dashoffset="24"></circle>
+            </svg>
+            <span class="ring-dot">今</span>
+          </div>
+        </div>
+        <div class="card-main">
+          <div class="big-stat" id="liveClock">--:--</div>
+          <div class="card-meta" id="liveDate">下次溫習 · 20:00</div>
+          <div class="detail-extra">
+            <div class="mini-bar-track"><div class="mini-bar-fill" style="width: 72%"></div></div>
+            <div class="mini-foot"><span>今日目標</span><span>72%</span></div>
+          </div>
+        </div>
+      </article>
 
-<script>
-const API_URL = "https://你的worker.workers.dev";
+      <!-- 2. 筆記 A -->
+      <article class="card" data-id="note-a" data-status="active" data-cats="notes time">
+        <div class="card-head">
+          <div class="card-label-group">
+            <span class="card-kicker">Notes A</span>
+            <h2 class="card-title">筆記 A</h2>
+          </div>
+          <div class="ring-wrap">
+            <svg viewBox="0 0 36 36">
+              <circle class="ring-bg" cx="18" cy="18" r="14"></circle>
+              <circle class="ring-fg" cx="18" cy="18" r="14" stroke-dasharray="87.96" stroke-dashoffset="19.3"></circle>
+            </svg>
+            <span class="ring-dot">78</span>
+          </div>
+        </div>
+        <div class="card-main">
+          <div class="big-stat">78<span class="big-unit">%</span></div>
+          <div class="card-meta">2 小時前更新</div>
+          <div class="detail-extra">
+            <div class="mini-bar-track"><div class="mini-bar-fill" style="width: 78%"></div></div>
+            <div class="mini-foot"><span>英文寫作重點</span><span>差 1 段</span></div>
+          </div>
+        </div>
+      </article>
 
-const $ = id => document.getElementById(id);
-const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
-const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const ymd = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-const today = () => ymd(new Date());
-const jparse = t => { const s = t.search(/[\[{]/), e = Math.max(t.lastIndexOf("]"), t.lastIndexOf("}")); return JSON.parse(t.slice(s, e + 1)) };
-const noteOpts = () => notes.map((x, i) => `<option value="${i}">${esc(x.t)}</option>`).join("");
-const shake = el => { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); el.focus && el.focus(); };
+      <!-- 3. 其他筆記 -->
+      <article class="card" data-id="note-b" data-status="todo" data-cats="notes">
+        <div class="card-head">
+          <div class="card-label-group">
+            <span class="card-kicker">Notes</span>
+            <h2 class="card-title">其他筆記</h2>
+          </div>
+          <div class="ring-wrap">
+            <svg viewBox="0 0 36 36">
+              <circle class="ring-bg" cx="18" cy="18" r="14"></circle>
+              <circle class="ring-fg" cx="18" cy="18" r="14" stroke-dasharray="87.96" stroke-dashoffset="51"></circle>
+            </svg>
+            <span class="ring-dot">42</span>
+          </div>
+        </div>
+        <div class="card-main">
+          <div class="big-stat">3<span class="big-unit">項待辦</span></div>
+          <div class="card-meta">尚待分類整理</div>
+          <div class="detail-extra">
+            <div class="mini-bar-track"><div class="mini-bar-fill" style="width: 42%"></div></div>
+            <div class="mini-foot"><span>整體完成</span><span>42%</span></div>
+          </div>
+        </div>
+      </article>
 
-let notes = load("notes", []), log = load("log", []), cards = load("cards", []);
-let goal = load("goal", 10), mind = load("mind", {t: "我的主題", c: []}), selP = "";
-let page = "home", learnTab = "notes", qz = null, charts = [];
-const INT = [1, 1, 3, 7, 14, 30];
+      <!-- 4. 單詞卡 Flashcards -->
+      <article class="card" data-id="flashcards" data-status="active" data-cats="cards">
+        <div class="card-head">
+          <div class="card-label-group">
+            <span class="card-kicker">Flashcards</span>
+            <h2 class="card-title">單詞卡</h2>
+          </div>
+          <div class="ring-wrap">
+            <svg viewBox="0 0 36 36">
+              <circle class="ring-bg" cx="18" cy="18" r="14"></circle>
+              <circle class="ring-fg" cx="18" cy="18" r="14" stroke-dasharray="87.96" stroke-dashoffset="29"></circle>
+            </svg>
+            <span class="ring-dot">67</span>
+          </div>
+        </div>
+        <div class="card-main">
+          <div class="big-stat">24<span class="big-unit">張</span></div>
+          <div class="card-meta">今日剩餘 8 張未溫</div>
+          <div class="detail-extra">
+            <div class="mini-bar-track"><div class="mini-bar-fill" style="width: 67%"></div></div>
+            <div class="mini-foot"><span>熟練度</span><span>16 / 24</span></div>
+          </div>
+        </div>
+      </article>
 
-async function ai(prompt) {
-  const r = await fetch(API_URL, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({prompt})});
-  if (!r.ok) throw new Error("AI 連線失敗 (" + r.status + ")");
-  return (await r.json()).text;
-}
+      <!-- 5. 重點摘要 Briefer -->
+      <article class="card" data-id="briefer" data-status="todo" data-cats="notes">
+        <div class="card-head">
+          <div class="card-label-group">
+            <span class="card-kicker">Briefer</span>
+            <h2 class="card-title">重點摘要</h2>
+          </div>
+          <div class="ring-wrap">
+            <svg viewBox="0 0 36 36">
+              <circle class="ring-bg" cx="18" cy="18" r="14"></circle>
+              <circle class="ring-fg" cx="18" cy="18" r="14" stroke-dasharray="87.96" stroke-dashoffset="44"></circle>
+            </svg>
+            <span class="ring-dot">50</span>
+          </div>
+        </div>
+        <div class="card-main">
+          <div class="big-stat">3<span class="big-unit">份</span></div>
+          <div class="card-meta">1 份待精讀</div>
+          <div class="detail-extra">
+            <div class="mini-bar-track"><div class="mini-bar-fill" style="width: 50%"></div></div>
+            <div class="mini-foot"><span>已讀狀態</span><span>2 / 3</span></div>
+          </div>
+        </div>
+      </article>
 
-function streak() {
-  const days = new Set(log.map(l => l.day)); let n = 0, d = new Date();
-  if (!days.has(ymd(d))) d.setDate(d.getDate() - 1);
-  while (days.has(ymd(d))) { n++; d.setDate(d.getDate() - 1); }
-  return n;
-}
+      <!-- 6. 測驗 Test -->
+      <article class="card" data-id="test" data-status="active" data-cats="cards time">
+        <div class="card-head">
+          <div class="card-label-group">
+            <span class="card-kicker">Test</span>
+            <h2 class="card-title">測驗</h2>
+          </div>
+          <div class="ring-wrap">
+            <svg viewBox="0 0 36 36">
+              <circle class="ring-bg" cx="18" cy="18" r="14"></circle>
+              <circle class="ring-fg" cx="18" cy="18" r="14" stroke-dasharray="87.96" stroke-dashoffset="12.3"></circle>
+            </svg>
+            <span class="ring-dot">86</span>
+          </div>
+        </div>
+        <div class="card-main">
+          <div class="big-stat">86<span class="big-unit">分</span></div>
+          <div class="card-meta">下次模擬：週六</div>
+          <div class="detail-extra">
+            <div class="mini-bar-track"><div class="mini-bar-fill" style="width: 86%"></div></div>
+            <div class="mini-foot"><span>最近平均</span><span>+4 分</span></div>
+          </div>
+        </div>
+      </article>
 
-/* ===== 尺形拉桿 ===== */
-function ruler(host, o) {
-  const {min, max, step = 1, label, dec = 0, onChange = () => {}} = o, PAD = 26, TW = 30;
-  let cv = Math.min(max, Math.max(min, o.value ?? min)), vel = 0, raf = 0, drag = false, W = 0, lastT = 0, lastV = 0;
-  const n = Math.round((max - min) / step), stride = Math.max(1, Math.ceil(n / 40));
-  let ticks = "";
-  for (let i = 0; i <= n; i += stride)
-    ticks += `<i class="rl-t${(i / stride) % 5 === 0 ? " m" : ""}" style="left:calc(${PAD}px + (100% - ${2 * PAD}px) * ${i / n})"></i>`;
-  host.className = "rl";
-  host.innerHTML = `<div class="rl-head"><span>${esc(label)}</span><b class="mono"></b></div>
-    <div class="rl-track" tabindex="0" role="slider" aria-label="${esc(label)}" aria-valuemin="${min}" aria-valuemax="${max}">${ticks}
-    <div class="rl-thumb"><em class="rl-tip mono"></em></div></div>
-    <div class="rl-ends mono"><span>${min}</span><span>${max}</span></div>`;
-  const tr = host.querySelector(".rl-track"), th = host.querySelector(".rl-thumb"), tip = host.querySelector(".rl-tip"), hv = host.querySelector(".rl-head b");
-  const fmt = v => (Math.abs(v) < 1e-9 ? 0 : v).toFixed(dec);
-  const snap = v => Math.min(max, Math.max(min, Math.round((v - min) / step) * step + min));
-  function render() {
-    const x = PAD + (cv - min) / (max - min) * (W - 2 * PAD) - TW / 2;
-    th.style.transform = `translateX(${x}px)`;
-    const s = fmt(cv); tip.textContent = s; hv.textContent = s; tr.setAttribute("aria-valuenow", s);
-  }
-  function fromX(cx) {
-    const r = tr.getBoundingClientRect();
-    const f = (cx - r.left - tr.clientLeft - PAD) / (tr.clientWidth - 2 * PAD);
-    return min + Math.min(1, Math.max(0, f)) * (max - min);
-  }
-  function settle(t = snap(cv)) {
-    cancelAnimationFrame(raf); let last = performance.now();
-    const k = 240, c = 15;
-    const tick = now => {
-      const dt = Math.min(.032, Math.max(0, (now - last) / 1000)); last = now;
-      vel += (-k * (cv - t) - c * vel) * dt;
-      cv = Math.min(max, Math.max(min, cv + vel * dt));
-      render(); onChange(cv);
-      if (Math.abs(cv - t) < step * .003 && Math.abs(vel) < step * .03) { cv = t; vel = 0; render(); onChange(cv); return; }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-  }
-  tr.addEventListener("pointerdown", e => {
-    drag = true; cancelAnimationFrame(raf); tr.setPointerCapture(e.pointerId); tr.classList.add("on");
-    cv = fromX(e.clientX); vel = 0; lastT = performance.now(); lastV = cv; render(); onChange(cv);
-  });
-  tr.addEventListener("pointermove", e => {
-    if (!drag) return;
-    const nv = fromX(e.clientX), now = performance.now(), dt = (now - lastT) / 1000;
-    if (dt > .008) { vel = .6 * vel + .4 * ((nv - lastV) / dt); lastT = now; lastV = nv; }
-    cv = nv; render(); onChange(cv);
-  });
-  const end = () => {
-    if (!drag) return; drag = false; tr.classList.remove("on");
-    vel = Math.max(-step * 10, Math.min(step * 10, vel)); settle();
-  };
-  tr.addEventListener("pointerup", end); tr.addEventListener("pointercancel", end);
-  tr.addEventListener("keydown", e => {
-    const d = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1}[e.key];
-    if (!d) return; e.preventDefault(); vel = 0; settle(snap(snap(cv) + d * step));
-  });
-  new ResizeObserver(() => { W = tr.clientWidth; render(); }).observe(tr);
-}
+      <!-- 7. 互動腦圖 Mind Map -->
+      <article class="card" data-id="mindmap" data-status="todo" data-cats="notes">
+        <div class="card-head">
+          <div class="card-label-group">
+            <span class="card-kicker">Mind Map</span>
+            <h2 class="card-title">互動腦圖</h2>
+          </div>
+          <div class="ring-wrap">
+            <svg viewBox="0 0 36 36">
+              <circle class="ring-bg" cx="18" cy="18" r="14"></circle>
+              <circle class="ring-fg" cx="18" cy="18" r="14" stroke-dasharray="87.96" stroke-dashoffset="39.5"></circle>
+            </svg>
+            <span class="ring-dot">55</span>
+          </div>
+        </div>
+        <div class="card-main">
+          <div class="big-stat">5<span class="big-unit">主題</span></div>
+          <div class="card-meta">12 節點待連結</div>
+          <div class="detail-extra">
+            <div class="mini-bar-track"><div class="mini-bar-fill" style="width: 55%"></div></div>
+            <div class="mini-foot"><span>結構完整度</span><span>55%</span></div>
+          </div>
+        </div>
+      </article>
 
-/* ===== 導航 ===== */
-const PAGES = ["home", "learn", "stats"], TITLES = {home: "主頁", learn: "學習", stats: "數據"};
-function go(p) {
-  page = p;
-  document.querySelectorAll("#navwrap .nb").forEach(b => b.classList.toggle("on", b.dataset.p === p));
-  $("ind").style.transform = `translateY(${PAGES.indexOf(p) * 72}px)`;
-  PAGES.forEach(x => $(x).classList.toggle("on", x === p));
-  $("ptitle").textContent = TITLES[p];
-  ({home: renderHome, learn: renderLearn, stats: renderStats})[p]();
-  $("stage").scrollTop = 0;
-}
-document.querySelectorAll("#navwrap .nb").forEach(b => b.onclick = () => go(b.dataset.p));
+      <!-- 8. Lab -->
+      <article class="card" data-id="lab" data-status="active" data-cats="cards">
+        <div class="card-head">
+          <div class="card-label-group">
+            <span class="card-kicker">Lab</span>
+            <h2 class="card-title">Expression Lab</h2>
+          </div>
+          <div class="ring-wrap">
+            <svg viewBox="0 0 36 36">
+              <circle class="ring-bg" cx="18" cy="18" r="14"></circle>
+              <circle class="ring-fg" cx="18" cy="18" r="14" stroke-dasharray="87.96" stroke-dashoffset="31"></circle>
+            </svg>
+            <span class="ring-dot">2</span>
+          </div>
+        </div>
+        <div class="card-main">
+          <div class="big-stat">進行中</div>
+          <div class="card-meta">2 組語句練習</div>
+          <div class="detail-extra">
+            <div class="mini-bar-track"><div class="mini-bar-fill" style="width: 65%"></div></div>
+            <div class="mini-foot"><span>本週練習</span><span>65%</span></div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
 
-(function () {
-  const g = $("grip"), MIN = 88, MAX = 216; let side = MIN, sx = 0, s0 = MIN, dragging = false;
-  const set = v => { side = v; document.documentElement.style.setProperty("--side", v + "px"); document.body.classList.toggle("exp", v > 140); };
-  g.addEventListener("pointerdown", e => { dragging = true; sx = e.clientX; s0 = side; g.setPointerCapture(e.pointerId); document.documentElement.classList.add("drag"); });
-  g.addEventListener("pointermove", e => { if (dragging) set(Math.min(MAX, Math.max(MIN, s0 + e.clientX - sx))); });
-  const end = e => {
-    if (!dragging) return; dragging = false; document.documentElement.classList.remove("drag");
-    const tap = Math.abs(e.clientX - sx) < 4;
-    set(tap ? (side > 140 ? MIN : MAX) : (side > 150 ? MAX : MIN));
-  };
-  g.addEventListener("pointerup", end); g.addEventListener("pointercancel", end);
-})();
+  <!-- L 型側邊軌道（嚴格只放 3 粒可推波波） -->
+  <div class="l-track" id="lTrack" aria-label="L型三粒波波控制軌道">
+    <div class="l-arm l-arm-v"></div>
+    <div class="l-arm l-arm-h"></div>
+    <div class="l-groove-v"></div>
+    <div class="l-groove-h"></div>
+    <div class="l-divider" id="hDivider"></div>
 
-/* ===== 主頁 ===== */
-function renderHome() {
-  const due = cards.filter(c => c.due <= today()).length, done = log.filter(l => l.day === today()).length, C = 2 * Math.PI * 44;
-  $("home").innerHTML = `
-  <div class="grid2">
-    <div class="card ringcard">
-      <svg viewBox="0 0 110 110" width="130" height="130"><circle cx="55" cy="55" r="44" fill="none" stroke="#2A2E36" stroke-width="8"/>
-        <circle id="ring" cx="55" cy="55" r="44" fill="none" stroke="#8AB8FF" stroke-width="8" stroke-linecap="round" transform="rotate(-90 55 55)"
-        stroke-dasharray="${C}" stroke-dashoffset="${C}" style="transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)"/></svg>
-      <div><div class="k">今日目標</div><div class="big mono">${done}<span> / <b id="gn" style="font-weight:400">${goal}</b></span></div><div id="goalrl"></div></div>
+    <!-- 波波 1（直臂）：篩選狀態 -->
+    <div class="ball" id="ball1" role="slider" aria-label="篩選狀態"></div>
+    <!-- 波波 2（橫臂左段）：焦點視窗 -->
+    <div class="ball" id="ball2" role="slider" aria-label="焦點分類"></div>
+    <!-- 波波 3（橫臂右段）：外觀與密度 -->
+    <div class="ball" id="ball3" role="slider" aria-label="顯示模式"></div>
+  </div>
+
+  <!-- 推動波波時嘅微型提示 -->
+  <div class="ball-toast" id="ballToast"></div>
+
+  <!-- 撳視窗先彈出嘅懸浮卡片 -->
+  <div class="overlay" id="overlay">
+    <div class="sheet" role="dialog" aria-modal="true" id="sheet">
+      <div class="sheet-head">
+        <div>
+          <div class="sheet-kicker" id="sheetKicker">MODULE</div>
+          <h3 class="sheet-title" id="sheetTitle">視窗標題</h3>
+        </div>
+        <button class="close-btn" id="closeSheet" aria-label="關閉">×</button>
+      </div>
+      <div class="sheet-body" id="sheetBody"></div>
+      <div class="demo-note">互動介面預覽（按你要求，暫未加入儲存功能）</div>
     </div>
-    <div class="card"><div class="k">連續學習</div><div class="big mono" style="color:var(--orange)">${streak()}<span> 日</span></div>
-      <div class="k">待複習</div><div class="big mono">${due}<span> 題</span></div>
-      <button class="btn" id="goReview" ${due ? "" : "disabled"}>開始複習</button></div>
   </div>
-  <div class="card"><div class="k">最近筆記</div>
-    ${notes.slice(-3).reverse().map(x => `<div class="row"><b>${esc(x.t)}</b><span class="sp"></span><span class="chip">筆記</span></div>`).join("") || '<p class="mut">未有筆記，去「學習」新增第一份。</p>'}</div>`;
-  requestAnimationFrame(() => requestAnimationFrame(() => { const r = $("ring"); if (r) r.style.strokeDashoffset = C * (1 - Math.min(1, done / goal)); }));
-  ruler($("goalrl"), {min: 5, max: 50, step: 5, value: goal, label: "每日目標題數", onChange: v => {
-    goal = Math.round(v); save("goal", goal);
-    const g = $("gn"), r = $("ring"); if (g) g.textContent = goal;
-    if (r) r.style.strokeDashoffset = C * (1 - Math.min(1, done / goal));
-  }});
-  $("goReview").onclick = () => { learnTab = "quiz"; startReview(); go("learn"); };
-}
 
-/* ===== 學習 ===== */
-const TABS = [["notes", "筆記"], ["map", "腦圖"], ["quiz", "測驗"], ["lab", "實驗室"]];
-function renderLearn() {
-  $("learn").innerHTML = `<div class="tabs">${TABS.map(([k, n]) => `<button class="tab ${k === learnTab ? "on" : ""}" data-t="${k}">${n}</button>`).join("")}<i class="tabind"></i></div><div id="pane"></div>`;
-  document.querySelectorAll("#learn .tab").forEach(b => b.onclick = () => setTab(b.dataset.t));
-  moveInd(); paneRender();
-}
-function moveInd() {
-  const on = document.querySelector("#learn .tab.on"), i = document.querySelector("#learn .tabind");
-  if (on && i) { i.style.left = on.offsetLeft + "px"; i.style.width = on.offsetWidth + "px"; }
-}
-function setTab(k) {
-  learnTab = k;
-  document.querySelectorAll("#learn .tab").forEach(x => x.classList.toggle("on", x.dataset.t === k));
-  moveInd(); paneRender();
-}
-function paneRender() {
-  const p = $("pane"); p.classList.remove("pin"); void p.offsetWidth; p.classList.add("pin");
-  ({notes: renderNotes, map: renderMap, quiz: renderQuiz, lab: renderLab})[learnTab](p);
-}
+  <script>
+    (() => {
+      // ===== 1. 即時時間更新 =====
+      const liveClock = document.getElementById('liveClock');
+      const liveDate = document.getElementById('liveDate');
+      function updateClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        liveClock.textContent = `${hh}:${mm}`;
+        const month = now.getMonth() + 1;
+        const day = now.getDate();
+        liveDate.textContent = `${month}月${day}日 · 下次溫習 20:00`;
+      }
+      updateClock();
+      setInterval(updateClock, 15000);
 
-function renderNotes(p) {
-  p.innerHTML = `<div class="card"><div class="k">新增筆記</div>
-    <input id="nt" placeholder="標題，例如：二次方程">
-    <textarea id="nn" placeholder="筆記內容"></textarea>
-    <textarea id="nex" placeholder="例題同解法（貼課本嘅例題同步驟，AI 會跟住你嘅解法出類似題）"></textarea>
-    <button class="btn" id="nadd">儲存</button></div>
-    <div class="card"><div class="k">我的筆記 · ${notes.length}</div>
-    ${notes.map((x, i) => `<div class="row"><b>${esc(x.t)}</b><span class="sp"></span>
-      <button class="btn sm" data-q="${i}">AI 出題</button><button class="btn sm ghost" data-m="${i}">生成腦圖</button><button class="btn sm ghost" data-d="${i}">刪除</button></div>`).join("") || '<p class="mut">未有筆記</p>'}</div>`;
-  $("nadd").onclick = () => {
-    const t = $("nt").value.trim(); if (!t) return shake($("nt"));
-    notes.push({t, n: $("nn").value, ex: $("nex").value}); save("notes", notes); renderNotes(p);
-  };
-  p.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { notes.splice(+b.dataset.d, 1); save("notes", notes); renderNotes(p); });
-  p.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { setTab("quiz"); startQuiz(+b.dataset.q); });
-  p.querySelectorAll("[data-m]").forEach(b => b.onclick = () => aiMind(+b.dataset.m));
-}
+      // ===== 2. L 型三粒波波邏輯 =====
+      const state = {
+        b1: 0, // 0: 全部, 1: 溫習中, 2: 待處理
+        b2: 0, // 0: 總覽, 1: 筆記, 2: 單詞, 3: 時間
+        b3: 0  // 0: 簡約淺色, 1: 詳細淺色, 2: 專業深色
+      };
 
-/* ----- 腦圖 ----- */
-const byPath = p => { let n = mind; if (p !== "") p.split(".").forEach(i => n = n.c[+i]); return n; };
-function layout(n, d, st, p) {
-  n.p = p; n.x = 20 + d * 210; n.w = Math.max(84, n.t.length * 16 + 28);
-  if (!n.c || !n.c.length) { n.y = st.y; st.y += 58; }
-  else { n.c.forEach((ch, i) => layout(ch, d + 1, st, p === "" ? String(i) : p + "." + i)); n.y = (n.c[0].y + n.c[n.c.length - 1].y) / 2; }
-  st.maxX = Math.max(st.maxX, n.x + n.w);
-}
-function renderMap(p) {
-  const st = {y: 34, maxX: 0}; layout(mind, 0, st, "");
-  let lines = "", boxes = "";
-  (function draw(n) {
-    (n.c || []).forEach(ch => {
-      const x1 = n.x + n.w, y1 = n.y, x2 = ch.x, y2 = ch.y, mx = (x1 + x2) / 2;
-      lines += `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" stroke="#666C78" fill="none" stroke-width="1.5"/>`; draw(ch);
-    });
-    const on = n.p === selP;
-    boxes += `<g data-p="${n.p}" style="cursor:pointer"><rect x="${n.x}" y="${n.y - 20}" width="${n.w}" height="40" rx="20" fill="${on ? "#8AB8FF" : "#1E2128"}" stroke="${on ? "#8AB8FF" : "#2A2E36"}"/>
-      <text x="${n.x + n.w / 2}" y="${n.y + 5}" fill="${on ? "#0E0F12" : "#ECEEF2"}" font-size="14" text-anchor="middle">${esc(n.t
+      const b1Labels = ['全部', '溫習中', '待處理'];
+      const b1Keys = ['all', 'active', 'todo'];
+
+      const b2Labels = ['總覽', '筆記', '單詞', '時間'];
+      const b2Keys = ['all', 'notes', 'cards', 'time'];
+
+      const b3Labels = ['簡約淺色', '詳細淺色', '專業深色'];
+
+      const lTrack = document.getElementById('lTrack');
+      const hDivider = document.getElementById('hDivider');
+      const ball1 = document.getElementById('ball1');
+      const ball2 = document.getElementById('ball2');
+      const ball3 = document.getElementById('ball3');
+      const ballToast = document.getElementById('ballToast');
+      const stateSummary = document.getElementById('stateSummary');
+      const cards = Array.from(document.querySelectorAll('.card'));
+
+      let toastTimer = null;
+
+      function showToast(ballEl, text) {
+        const r = ballEl.getBoundingClientRect();
+        ballToast.textContent = text;
+        if (ballEl === ball1) {
+          ballToast.style.left = `${r.right + 48}px`;
+          ballToast.style.top = `${r.top + r.height / 2 + 16}px`;
+        } else {
+          ballToast.style.left = `${r.left + r.width / 2}px`;
+          ballToast.style.top = `${r.top - 10}px`;
+        }
+        ballToast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => ballToast.classList.remove('show'), 1100);
+      }
+
+      function getTrackMetrics() {
+        const cs = getComputedStyle(lTrack);
+        const t = parseFloat(cs.getPropertyValue('--t-size')) || 48;
+        const b = parseFloat(cs.getPropertyValue('--ball-size')) || 38;
+        const vLen = parseFloat(cs.getPropertyValue('--v-len')) || 232;
+        const hLen = parseFloat(cs.getPropertyValue('--h-len')) || 360;
+        const pad = (t - b) / 2;
+
+        // 波 1（直臂，高過轉角區）
+        const b1Min = t + 10;
+        const b1Max = vLen - pad - b;
+        const b1Stops = [
+          b1Max,
+          (b1Max + b1Min) / 2,
+          b1Min
+        ];
+
+        // 波 2（橫臂左段）
+        const b2Min = t + 10;
+        const b2Max = Math.round(t + (hLen - t) * 0.34);
+        const b2Stops = [0, 1, 2, 3].map(i => b2Min + (b2Max - b2Min) * (i / 3));
+
+        // 波 3（橫臂右段，同波 2 留開安全距離唔會撞）
+        const b3Min = b2Max + b + 24;
+        const b3Max = hLen - pad - b;
+        const b3Stops = [0, 1, 2].map(i => b3Min + (b3Max - b3Min) * (i / 2));
+
+        const dividerLeft = b2Max + b + 11;
+
+        return { pad, b, b1Min, b1Max, b1Stops, b2Min, b2Max, b2Stops, b3Min, b3Max, b3Stops, dividerLeft };
+      }
+
+      function positionBalls() {
+        const m = getTrackMetrics();
+        hDivider.style.left = `${m.dividerLeft}px`;
+
+        ball1.style.left = `${m.pad}px`;
+        ball1.style.bottom = `${m.b1Stops[state.b1]}px`;
+
+        ball2.style.bottom = `${m.pad}px`;
+        ball2.style.left = `${m.b2Stops[state.b2]}px`;
+
+        ball3.style.bottom = `${m.pad}px`;
+        ball3.style.left = `${m.b3Stops[state.b3]}px`;
+
+        ball1.classList.toggle('is-active-ball', state.b1 !== 0);
+        ball2.classList.toggle('is-active-ball', state.b2 !== 0);
+        ball3.classList.toggle('is-active-ball', state.b3 === 2);
+      }
+
+      function applyState() {
+        const statusFilter = b1Keys[state.b1];
+        const focusCat = b2Keys[state.b2];
+
+        // 外觀模式
+        if (state.b3 === 0) {
+          document.documentElement.setAttribute('data-theme', 'light');
+          document.documentElement.setAttribute('data-density', 'compact');
+        } else if (state.b3 === 1) {
+          document.documentElement.setAttribute('data-theme', 'light');
+          document.documentElement.setAttribute('data-density', 'detail');
+        } else {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          document.documentElement.setAttribute('data-density', 'detail');
+        }
+
+        // 更新視窗狀態
+        cards.forEach(card => {
+          const st = card.dataset.status || '';
+          const cats = (card.dataset.cats || '').split(' ');
+          const matchStatus = (statusFilter === 'all' || st === statusFilter);
+          const matchCat = (focusCat === 'all' || cats.includes(focusCat));
+
+          card.classList.toggle('is-dimmed', !matchStatus || (focusCat !== 'all' && !matchCat));
+          card.classList.toggle('is-focused', focusCat !== 'all' && matchCat && matchStatus);
+        });
+
+        stateSummary.textContent = `${b1Labels[state.b1]} · ${b2Labels[state.b2]} · ${b3Labels[state.b3]}`;
+        positionBalls();
+      }
+
+      function nearestIndex(val, stops) {
+        let best = 0;
+        let bestDist = Infinity;
+        stops.forEach((s, i) => {
+          const d = Math.abs(val - s);
+          if (d < bestDist) {
+            bestDist = d;
+            best = i;
+          }
+        });
+        return best;
+      }
+
+      function makeDraggableBall(el, axis, key, labels, getRange) {
+        let dragging = false;
+        let startCoord = 0;
+        let startPos = 0;
+        let moved = 0;
+
+        el.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          el.setPointerCapture(e.pointerId);
+          dragging = true;
+          moved = 0;
+          el.classList.add('is-dragging');
+          const m = getTrackMetrics();
+          const { stops } = getRange(m);
+          startCoord = axis === 'y' ? e.clientY : e.clientX;
+          startPos = stops[state[key]];
+          showToast(el, labels[state[key]]);
+        });
+
+        el.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const m = getTrackMetrics();
+          const { min, max, stops } = getRange(m);
+          const curCoord = axis === 'y' ? e.clientY : e.clientX;
+          const delta = axis === 'y' ? (startCoord - curCoord) : (curCoord - startCoord);
+          moved = Math.max(moved, Math.abs(delta));
+          const clamped = Math.max(min, Math.min(max, startPos + delta));
+
+          if (axis === 'y') {
+            el.style.bottom = `${clamped}px`;
+          } else {
+            el.style.left = `${clamped}px`;
+          }
+
+          const idx = nearestIndex(clamped, stops);
+          if (idx !== state[key]) {
+            state[key] = idx;
+            applyStateWithoutBallPos(el, key);
+          }
+          showToast(el, labels[idx]);
+        });
+
+        function endDrag(e) {
+          if (!dragging) return;
+          dragging = false;
+          el.classList.remove('is-dragging');
+          if (el.hasPointerCapture(e.pointerId)) {
+            el.releasePointerCapture(e.pointerId);
+          }
+          // 輕撳一下亦可循環切換，方便手指操作
+          if (moved < 6) {
+            state[key] = (state[key] + 1) % labels.length;
+          }
+          applyState();
+          showToast(el, labels[state[key]]);
+        }
+
+        el.addEventListener('pointerup', endDrag);
+        el.addEventListener('pointercancel', endDrag);
+      }
+
+      function applyStateWithoutBallPos(activeEl, key) {
+        const statusFilter = b1Keys[state.b1];
+        const focusCat = b2Keys[state.b2];
+
+        if (key === 'b3') {
+          if (state.b3 === 0) {
+            document.documentElement.setAttribute('data-theme', 'light');
+            document.documentElement.setAttribute('data-density', 'compact');
+          } else if (state.b3 === 1) {
+            document.documentElement.setAttribute('data-theme', 'light');
+            document.documentElement.setAttribute('data-density', 'detail');
+          } else {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            document.documentElement.setAttribute('data-density', 'detail');
+          }
+        }
+
+        cards.forEach(card => {
+          const st = card.dataset.status || '';
+          const cats = (card.dataset.cats || '').split(' ');
+          const matchStatus = (statusFilter === 'all' || st === statusFilter);
+          const matchCat = (focusCat === 'all' || cats.includes(focusCat));
+          card.classList.toggle('is-dimmed', !matchStatus || (focusCat !== 'all' && !matchCat));
+          card.classList.toggle('is-focused', focusCat !== 'all' && matchCat && matchStatus);
+        });
+
+        stateSummary.textContent = `${b1Labels[state.b1]} · ${b2Labels[state.b2]} · ${b3Labels[state.b3]}`;
+        activeEl.classList.toggle('is-active-ball', key === 'b3' ? state.b3 === 2 : state[key] !== 0);
+      }
+
+      makeDraggableBall(ball1, 'y', 'b1', b1Labels, m => ({ min: m.b1Min, max: m.b1Max, stops: m.b1Stops }));
+      makeDraggableBall(ball2, 'x', 'b2', b2Labels, m => ({ min: m.b2Min, max: m.b2Max, stops: m.b2Stops }));
+      makeDraggableBall(ball3, 'x', 'b3', b3Labels, m => ({ min: m.b3Min, max: m.b3Max, stops: m.b3Stops }));
+
+      window.addEventListener('resize', positionBalls);
+      applyState();
+
+      // ===== 3. 撳正方形視窗先彈出互動懸浮頁 =====
+      const overlay = document.getElementById('overlay');
+      const sheetKicker = document.getElementById('sheetKicker');
+      const sheetTitle = document.getElementById('sheetTitle');
+      const sheetBody = document.getElementById('sheetBody');
+      const closeSheet = document.getElementById('closeSheet');
+
+      const sampleCards = [
+        { en: 'Articulate', zh: '清晰表達；善於闡述' },
+        { en: 'Concise', zh: '簡潔扼要、直指重點' },
+        { en: 'Nuance', zh: '細微差別、語氣層次' }
+      ];
+      let fcIndex = 0;
+      let fcFlipped = false;
+
+      function openModal(id) {
+        if (id === 'flashcards') {
+          fcFlipped = false;
+          sheetKicker.textContent = 'Flashcards';
+          sheetTitle.textContent = '單詞卡';
+          const renderFC = () => {
+            const item = sampleCards[fcIndex];
+            sheetBody.innerHTML = `
+              <div class="flashcard" id="fcBox">
+                <div class="fc-word">${fcFlipped ? item.zh : item.en}</div>
+                <div class="fc-hint">${fcFlipped ? '撳一下睇返英文' : '撳一下翻面睇解釋'} · ${fcIndex + 1} / ${sampleCards.length}</div>
+              </div>
+              <div class="btn-row">
+                <button class="btn" id="fcPrev">上一張</button>
+                <button class="btn primary" id="fcNext">下一張</button>
+              </div>
+            `;
+            document.getElementById('fcBox').onclick = () => { fcFlipped = !fcFlipped; renderFC(); };
+            document.getElementById('fcPrev').onclick = () => { fcIndex = (fcIndex - 1 + sampleCards.length) % sampleCards.length; fcFlipped = false; renderFC(); };
+            document.getElementById('fcNext').onclick = () => { fcIndex = (fcIndex + 1) % sampleCards.length; fcFlipped = false; renderFC(); };
+          };
+          renderFC();
+        } else if (id === 'note-a' || id === 'note-b') {
+          const isA = id === 'note-a';
+          sheetKicker.textContent = isA ? 'Notes A' : 'Notes';
+          sheetTitle.textContent = isA ? '筆記 A' : '其他筆記';
+          sheetBody.innerHTML = `
+            <textarea class="sheet-textarea" placeholder="喺度試打字預覽...">${isA ? '• 開場句要直接帶出立場\n• 每段保留一個例子支持\n• 結尾重申核心論點' : '• 待整理：歷史時間線對照\n• 待整理：論證連接詞清單\n• 待整理：上堂補充筆記'}</textarea>
+          `;
+        } else if (id === 'test') {
+          sheetKicker.textContent = 'Test';
+          sheetTitle.textContent = '測驗預覽';
+          sheetBody.innerHTML = `
+            <div class="sheet-box">邊個詞最適合形容「說話簡潔有力」？</div>
+            <button class="quiz-opt" data-ok="0">A. Repetitive</button>
+            <button class="quiz-opt" data-ok="1">B. Concise</button>
+            <button class="quiz-opt" data-ok="0">C. Vague</button>
+            <div id="quizMsg" style="font-size:12px;color:var(--text-tertiary);">撳其中一個選項試玩</div>
+          `;
+          sheetBody.querySelectorAll('.quiz-opt').forEach(btn => {
+            btn.onclick = () => {
+              sheetBody.querySelectorAll('.quiz-opt').forEach(b => b.classList.remove('correct'));
+              const msg = document.getElementById('quizMsg');
+              if (btn.dataset.ok === '1') {
+                btn.classList.add('correct');
+                msg.textContent = '答啱！Concise 係簡潔扼要嘅意思。';
+              } else {
+                msg.textContent = '再試下另一項。';
+              }
+            };
+          });
+        } else if (id === 'time') {
+          sheetKicker.textContent = 'Schedule';
+          sheetTitle.textContent = '時間／安排';
+          sheetBody.innerHTML = `
+            <div class="sheet-box"><strong>今日 20:00</strong> · 單詞卡複習（約 15 分鐘）</div>
+            <div class="sheet-box"><strong>聽日 19:30</strong> · 完成筆記 A 最後一段</div>
+            <div class="sheet-box"><strong>星期六 10:00</strong> · 模擬測驗 Test</div>
+          `;
+        } else if (id === 'briefer') {
+          sheetKicker.textContent = 'Briefer';
+          sheetTitle.textContent = '重點摘要';
+          sheetBody.innerHTML = `
+            <div class="sheet-box"><strong>已讀</strong> · 第一章重點結構</div>
+            <div class="sheet-box"><strong>已讀</strong> · 表達句型精要</div>
+            <div class="sheet-box"><strong>待讀</strong> · 論證反駁技巧整理</div>
+          `;
+        } else if (id === 'mindmap') {
+          sheetKicker.textContent = 'Mind Map';
+          sheetTitle.textContent = '互動腦圖';
+          sheetBody.innerHTML = `
+            <div class="sheet-box">核心節點：<strong>DYNAMIC EXPRESSION</strong></div>
+            <div class="sheet-box">分支：寫作結構 / 詞彙層次 / 語氣控制 / 測驗回顧 / Lab 實戰</div>
+          `;
+        } else {
+          sheetKicker.textContent = 'Lab';
+          sheetTitle.textContent = 'Expression Lab';
+          sheetBody.innerHTML = `
+            <div class="sheet-box">練習 1：用 20 字內重新改寫論點</div>
+            <div class="sheet-box">練習 2：將口語句轉做正式書面表達</div>
+          `;
+        }
+
+        overlay.classList.add('open');
+      }
+
+      function closeModal() {
+        overlay.classList.remove('open');
+      }
+
+      cards.forEach(card => {
+        card.addEventListener('click', () => openModal(card.dataset.id));
+      });
+      closeSheet.addEventListener('click', closeModal);
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) closeModal();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeModal();
+      });
+    })();
+  </script>
+</body>
+</html>
