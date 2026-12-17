@@ -2,376 +2,366 @@
 <html lang="zh-HK">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>我的學習站</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dynamic Expression</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
-  :root{--bar:64px;--side:96px;--gap:10px}
-  *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;font-family:-apple-system,"SF Pro",sans-serif;color:#fff;
-    background:#0b0d1f;overflow-x:hidden}
-  body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(60px);opacity:.8}
-  body::before{width:60vw;height:60vw;left:-10vw;top:20vh;
-    background:radial-gradient(circle,#6a5cff,transparent 70%);animation:float1 14s ease-in-out infinite alternate}
-  body::after{width:55vw;height:55vw;right:-10vw;bottom:-10vh;
-    background:radial-gradient(circle,#ff5fa2,transparent 70%);animation:float2 17s ease-in-out infinite alternate}
-  @keyframes float1{to{transform:translate(12vw,-8vh)}}
-  @keyframes float2{to{transform:translate(-14vw,6vh)}}
+@property --side{syntax:"<length>";inherits:true;initial-value:88px}
+:root{--side:88px;--bar:68px;--frame:#16181D;--bg:#0E0F12;--s2:#1E2128;--line:#2A2E36;--tx:#ECEEF2;--tx2:#9AA1AD;--tx3:#666C78;
+  --blue:#8AB8FF;--green:#7EE0A3;--red:#FF8A80;--orange:#FFB36B;--spring:cubic-bezier(.34,1.56,.64,1);
+  --mono:ui-monospace,"SF Mono",Menlo,monospace;transition:--side .5s var(--spring)}
+html.drag{transition:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--frame);color:var(--tx);overflow:hidden;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang HK","Noto Sans TC",sans-serif}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.mut{color:var(--tx2)}
+.k{font-size:11px;letter-spacing:.12em;color:var(--tx3);text-transform:uppercase;margin-bottom:8px}
+h2,h3{margin:0 0 8px;font-weight:600}
+pre{white-space:pre-wrap;font-family:inherit;margin:0;line-height:1.6}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 
-  .glass{
-    background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,.06));
-    -webkit-backdrop-filter:blur(18px) saturate(180%);
-    backdrop-filter:blur(18px) saturate(180%);
-    border:1px solid rgba(255,255,255,.35);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(255,255,255,.12),
-               0 10px 30px rgba(0,0,0,.3);
-  }
+#top{position:fixed;left:0;top:0;right:0;height:var(--bar);display:flex;align-items:center;gap:16px;padding-right:16px;z-index:5}
+#brand{width:var(--side);display:flex;justify-content:center;flex:none}
+.mark{width:26px;height:26px;border-radius:50%;border:2px solid var(--blue);position:relative}
+.mark::after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--blue)}
+#ttl small{display:block;font-size:10px;letter-spacing:.2em;color:var(--tx3)}
+#ptitle{font-size:20px;font-weight:600}
+.sp{flex:1}
+#ask{display:flex;align-items:center;gap:8px;width:min(460px,50vw);background:var(--bg);border:1px solid var(--line);
+  border-radius:999px;padding:4px 4px 4px 18px;transition:border-color .2s,box-shadow .2s}
+#ask:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(138,184,255,.18)}
+#ask input{border:0;margin:0;padding:8px 0;background:transparent;box-shadow:none}
+#ask button{width:36px;height:36px;border-radius:50%;border:0;background:var(--blue);color:#0E0F12;display:grid;place-items:center;
+  cursor:pointer;transition:transform .15s var(--spring)}
+#ask button:active{transform:scale(.9)}
 
-  main{padding:calc(var(--bar) + 30px) 20px 30px calc(var(--side) + 30px);max-width:900px}
-  .card{background:rgba(255,255,255,.08);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
-    border:1px solid rgba(255,255,255,.18);border-radius:24px;padding:18px;margin-bottom:16px}
-  textarea,input,select{width:100%;padding:10px 12px;margin:6px 0;border:1px solid rgba(255,255,255,.3);
-    border-radius:14px;font-size:15px;background:rgba(0,0,0,.35);color:#fff;outline:none}
-  select{width:auto}
-  textarea{min-height:90px}
-  .go{background:linear-gradient(135deg,rgba(106,92,255,.9),rgba(255,95,162,.9));color:#fff;
-    border:1px solid rgba(255,255,255,.4);padding:10px 18px;border-radius:999px;cursor:pointer;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
-  button{font-family:inherit}
-  .ok{color:#5dffa0}.bad{color:#ff7b7b}
-  .bar{height:14px;background:rgba(255,255,255,.18);border-radius:8px;overflow:hidden}
-  .bar div{height:100%;background:linear-gradient(90deg,#6a5cff,#ff5fa2);transition:width .4s}
-  pre{white-space:pre-wrap;font-family:inherit}
+#side{position:fixed;left:0;top:var(--bar);bottom:0;width:var(--side);z-index:4;padding-top:14px;overflow:hidden}
+#navwrap{position:relative;height:216px}
+#ind{position:absolute;left:18px;top:0;width:52px;height:52px;border-radius:50%;background:var(--blue);transition:transform .55s var(--spring)}
+.nb{position:relative;z-index:1;display:flex;align-items:center;gap:14px;height:52px;margin-bottom:20px;padding:0 0 0 18px;width:100%;
+  border:0;background:none;color:var(--tx2);cursor:pointer;font:inherit}
+.nb .ic{width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;transition:color .3s,background .3s}
+.nb:not(.on):hover .ic{background:var(--s2)}
+.nb.on{color:var(--tx)}
+.nb.on .ic{color:#0E0F12}
+.nb .lb{opacity:0;white-space:nowrap;font-size:15px;transition:opacity .25s}
+body.exp .nb .lb{opacity:1}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#grip{position:absolute;left:0;right:0;bottom:18px;height:48px;display:flex;justify-content:center;align-items:center;touch-action:none;cursor:ew-resize}
+#grip i{width:5px;height:34px;border-radius:3px;background:var(--line);transition:background .2s,height .2s}
+#grip:hover i,html.drag #grip i{background:var(--tx3);height:44px}
 
-  nav{position:fixed;left:var(--gap);top:calc(var(--bar) + var(--gap)*2);width:var(--side);
-    display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:30px;z-index:5}
-  nav button{padding:14px 4px;border:0;border-radius:20px;font-size:15px;cursor:pointer;
-    background:transparent;color:#fff;transition:.25s}
-  nav button.on{background:rgba(255,255,255,.28);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 14px rgba(0,0,0,.25)}
+#stage{position:fixed;left:var(--side);top:var(--bar);right:0;bottom:0;background:var(--bg);border-top-left-radius:30px;
+  border:1px solid var(--line);border-right:0;border-bottom:0;overflow:auto;padding:28px;-webkit-overflow-scrolling:touch}
+main{max-width:1000px}
+section{display:none}
+section.on{display:block;animation:enter .45s cubic-bezier(.2,.8,.2,1)}
+.pin{animation:enter .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
-  #askbar{position:fixed;left:var(--gap);right:var(--gap);top:var(--gap);height:var(--bar);z-index:6;
-    display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:999px}
-  #askbar input{margin:0;border-radius:999px;padding:12px 18px;background:rgba(0,0,0,.25)}
-  #askbar::after{content:"";position:absolute;left:24px;right:24px;bottom:-1px;height:2px;border-radius:2px;
-    background:linear-gradient(90deg,#00d4ff,#6a5cff,#ff5fa2,#ffb347,#00d4ff);
-    background-size:300% 100%;animation:glow 4s linear infinite;filter:blur(.5px)}
-  @keyframes glow{to{background-position:300% 0}}
+.card{background:var(--frame);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.grid2>.card{margin:0}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
+.grid4>.card{margin:0}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}.grid4{grid-template-columns:1fr 1fr}}
+.big{font-size:38px;font-weight:600;margin:2px 0 8px}
+.big span{font-size:16px;color:var(--tx2);font-weight:400}
+.ringcard{display:flex;gap:20px;align-items:center}
+.ringcard>div:last-child{flex:1}
+.row{display:flex;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;background:rgba(138,184,255,.12);color:var(--blue)}
+.chip.o{background:rgba(255,179,107,.12);color:var(--orange)}
+.cv{position:relative;height:240px}
 
-  #answer{position:fixed;left:calc(var(--side) + 30px);right:var(--gap);top:calc(var(--bar) + 24px);
-    max-height:45vh;overflow:auto;display:none;z-index:7;border-radius:28px;padding:18px}
-  #answer .x{position:absolute;right:14px;top:10px;background:transparent;border:0;color:#fff;font-size:20px;cursor:pointer}
+.btn{border:0;border-radius:999px;padding:10px 18px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;background:var(--blue);
+  color:#0E0F12;transition:transform .15s var(--spring),filter .2s,background .2s}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:transparent;color:var(--tx);border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--s2);filter:none}
+.btn.sm{padding:6px 12px;font-size:13px}
+.btn[disabled]{opacity:.35;pointer-events:none}
+input,textarea,select{width:100%;margin:6px 0;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);
+  color:var(--tx);font:inherit;font-size:15px;outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(138,184,255,.18)}
+select{width:auto;min-width:220px;margin-right:8px}
+textarea{min-height:92px;resize:vertical}
+.shake{animation:shake .22s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.tabs{position:relative;display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.tab{background:none;border:0;color:var(--tx2);font:inherit;padding:10px 16px;cursor:pointer;transition:color .2s}
+.tab.on{color:var(--tx)}
+.tabind{position:absolute;bottom:-1px;left:0;width:0;height:2px;background:var(--blue);border-radius:2px;
+  transition:left .45s var(--spring),width .45s var(--spring)}
+
+.rl{margin:14px 0 20px}
+.rl-head{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--tx2);margin-bottom:28px}
+.rl-head b{color:var(--tx);font-size:18px;font-weight:600}
+.rl-track{position:relative;height:60px;border-radius:16px;background:#050608;border:1px solid var(--line);touch-action:none;
+  cursor:grab;user-select:none;-webkit-user-select:none;transition:border-color .2s}
+.rl-track.on{cursor:grabbing;border-color:#3a4050}
+.rl-t{position:absolute;bottom:0;width:1px;height:9px;background:var(--tx3)}
+.rl-t.m{height:18px;background:var(--tx2)}
+.rl-thumb{position:absolute;left:0;top:10px;width:30px;height:40px;border-radius:12px;background:linear-gradient(#F4F5F7,#D6D9DF);
+  box-shadow:0 6px 16px rgba(0,0,0,.55),inset 0 1px 0 #fff;will-change:transform;display:grid;place-items:center}
+.rl-thumb::after{content:"";width:2px;height:20px;border-radius:2px;background:var(--blue)}
+.rl-tip{position:absolute;bottom:48px;left:50%;transform:translateX(-50%);padding:3px 9px;border-radius:8px;background:var(--s2);
+  border:1px solid var(--line);font-size:12px;font-style:normal;color:var(--tx);white-space:nowrap;opacity:0;transition:opacity .2s}
+.rl-track.on .rl-tip{opacity:1}
+.rl-ends{display:flex;justify-content:space-between;font-size:12px;color:var(--tx3);margin-top:6px;padding:0 6px}
+
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--bg);
+  color:var(--tx);font:inherit;font-size:16px;cursor:pointer;transition:transform .15s var(--spring),border-color .2s,background .2s}
+.opt:hover{border-color:var(--tx3)}
+.opt:active{transform:scale(.985)}
+.opt.ok{border-color:var(--green);background:rgba(126,224,163,.12)}
+.opt.no{border-color:var(--red);background:rgba(255,138,128,.12)}
+.pg{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.pg i{display:block;height:100%;background:var(--blue);border-radius:3px}
+.hd{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--line);margin-right:5px;transition:background .3s}
+.hd.on{background:var(--red)}
+.skel{height:16px;border-radius:8px;margin:10px 0;background:linear-gradient(90deg,var(--line),#343945,var(--line));background-size:200% 100%;animation:sk 1.2s linear infinite}
+.skel.s2{width:60%}
+@keyframes sk{to{background-position:-200% 0}}
+
+#answer{position:fixed;right:20px;top:calc(var(--bar) + 12px);width:min(520px,calc(100vw - var(--side) - 40px));max-height:50vh;overflow:auto;
+  display:none;z-index:9;background:var(--s2);border:1px solid var(--line);border-radius:22px;padding:18px 20px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+#answer.on{display:block;animation:enter .35s}
+#answer .x{position:absolute;right:12px;top:8px;background:none;border:0;color:var(--tx2);font-size:22px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
-<div id="askbar" class="glass">
-  <input id="askin" placeholder="✨ 唔識就問 AI…">
-  <button class="go" id="askgo">問</button>
-</div>
-<nav class="glass">
-  <button data-p="home" class="on">主頁</button>
-  <button data-p="learn">學習</button>
-  <button data-p="stats">數據</button>
-  <button data-p="mapPage">腦圖</button>
-  <button data-p="quizPage">測驗</button>
-</nav>
-<div id="answer" class="glass">
-  <button class="x" onclick="this.parentElement.style.display='none'">×</button>
-  <div id="answerText"></div>
-</div>
-<main>
-  <section id="home"></section>
-  <section id="learn" hidden></section>
-  <section id="stats" hidden></section>
-  <section id="mapPage" hidden></section>
-  <section id="quizPage" hidden></section>
-</main>
+<header id="top">
+  <div id="brand"><div class="mark"></div></div>
+  <div id="ttl"><small class="mono">DYNAMIC EXPRESSION</small><b id="ptitle">主頁</b></div>
+  <span class="sp"></span>
+  <form id="ask"><input id="askin" placeholder="唔識就問 AI…" autocomplete="off">
+    <button type="submit" aria-label="問"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+</header>
+
+<aside id="side">
+  <div id="navwrap">
+    <div id="ind"></div>
+    <button class="nb on" data-p="home" title="主頁"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span><span class="lb">主頁</span></button>
+    <button class="nb" data-p="learn" title="學習"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 4v16"/></svg></span><span class="lb">學習</span></button>
+    <button class="nb" data-p="stats" title="數據"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span><span class="lb">數據</span></button>
+  </div>
+  <div id="grip" title="拉開或收埋選單"><i></i></div>
+</aside>
+
+<div id="stage"><main>
+  <section id="home" class="on"></section>
+  <section id="learn"></section>
+  <section id="stats"></section>
+</main></div>
+
+<div id="answer"><button class="x" onclick="document.getElementById('answer').classList.remove('on')">×</button><div id="answerText"></div></div>
 
 <script>
 const API_URL = "https://你的worker.workers.dev";
 
-const load = (k, d) => JSON.parse(localStorage.getItem(k) || JSON.stringify(d));
+const $ = id => document.getElementById(id);
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
 const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-const jparse = t => JSON.parse(t.slice(t.search(/[\[{]/), Math.max(t.lastIndexOf("]"), t.lastIndexOf("}")) + 1));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ymd = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const today = () => ymd(new Date());
+const jparse = t => { const s = t.search(/[\[{]/), e = Math.max(t.lastIndexOf("]"), t.lastIndexOf("}")); return JSON.parse(t.slice(s, e + 1)) };
+const noteOpts = () => notes.map((x, i) => `<option value="${i}">${esc(x.t)}</option>`).join("");
+const shake = el => { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); el.focus && el.focus(); };
 
-let notes = load("notes", []);
-let log = load("log", []);
-let current = null;
-let charts = [];
-
-const noteOptions = () => notes.map((x, i) => `<option value="${i}">${esc(x.t)}</option>`).join("");
+let notes = load("notes", []), log = load("log", []), cards = load("cards", []);
+let goal = load("goal", 10), mind = load("mind", {t: "我的主題", c: []}), selP = "";
+let page = "home", learnTab = "notes", qz = null, charts = [];
+const INT = [1, 1, 3, 7, 14, 30];
 
 async function ai(prompt) {
-  const r = await fetch(API_URL, {
-    method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({prompt})
-  });
-  const j = await r.json();
-  return j.text;
+  const r = await fetch(API_URL, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({prompt})});
+  if (!r.ok) throw new Error("AI 連線失敗 (" + r.status + ")");
+  return (await r.json()).text;
 }
 
 function streak() {
-  const days = [...new Set(log.map(l => l.day))];
-  let n = 0, d = new Date();
-  for (;;) {
-    const s = d.toISOString().slice(0, 10);
-    if (days.includes(s)) { n++; d.setDate(d.getDate() - 1); } else break;
-  }
+  const days = new Set(log.map(l => l.day)); let n = 0, d = new Date();
+  if (!days.has(ymd(d))) d.setDate(d.getDate() - 1);
+  while (days.has(ymd(d))) { n++; d.setDate(d.getDate() - 1); }
   return n;
 }
 
-/* ---------- 主頁 ---------- */
-function renderHome() {
-  document.getElementById("home").innerHTML = `
-    <div class="card"><h2>歡迎返嚟 👋</h2>
-      <p>🔥 連續學習：<b>${streak()}</b> 日</p>
-      <p>📒 筆記數量：<b>${notes.length}</b></p>
-      <p>✅ 已做題目：<b>${log.length}</b></p></div>`;
-}
-
-/* ---------- 學習 ---------- */
-function renderLearn() {
-  const el = document.getElementById("learn");
-  el.innerHTML = `
-    <div class="card"><h3>新增筆記 + 例題</h3>
-      <input id="t" placeholder="標題，例如：二次方程">
-      <textarea id="n" placeholder="筆記內容"></textarea>
-      <textarea id="ex" placeholder="例題同解法（貼你課本嘅例題同步驟）"></textarea>
-      <button class="go" id="add">儲存</button></div>
-    <div class="card"><h3>我的筆記</h3>
-      ${notes.map((x, i) => `<p><b>${esc(x.t)}</b>
-        <button class="go" data-i="${i}">出類似題目</button>
-        <button data-d="${i}">刪除</button></p>`).join("") || "未有筆記"}</div>
-    <div id="quiz"></div>`;
-
-  document.getElementById("add").onclick = () => {
-    const t = document.getElementById("t").value.trim();
-    if (!t) return;
-    notes.push({t, n: document.getElementById("n").value, ex: document.getElementById("ex").value});
-    save("notes", notes); renderLearn(); renderHome();
-  };
-  el.querySelectorAll("[data-d]").forEach(b => b.onclick = () => {
-    notes.splice(b.dataset.d, 1); save("notes", notes); renderLearn();
-  });
-  el.querySelectorAll("[data-i]").forEach(b => b.onclick = () => makeQuiz(notes[b.dataset.i]));
-}
-
-async function makeQuiz(note) {
-  const q = document.getElementById("quiz");
-  q.innerHTML = `<div class="card">AI 出緊題目…</div>`;
-  const prompt = `你係一位老師。以下係學生嘅筆記同例題解法，請先理解解法，再出 1 條「類似但數字或情境唔同」嘅新題目。
-只輸出題目，唔好俾答案。用繁體中文。
-筆記：${note.n}
-例題與解法：${note.ex}`;
-  try {
-    const question = await ai(prompt);
-    current = {note, question};
-    q.innerHTML = `<div class="card"><h3>${esc(note.t)} – 練習</h3>
-      <pre>${esc(question)}</pre>
-      <textarea id="ans" placeholder="寫低你嘅答案同步驟"></textarea>
-      <button class="go" id="chk">交卷批改</button>
-      <div id="fb"></div></div>`;
-    document.getElementById("chk").onclick = check;
-  } catch (e) { q.innerHTML = `<div class="card bad">出錯：${e}</div>`; }
-}
-
-async function check() {
-  const fb = document.getElementById("fb");
-  fb.textContent = "批改中…";
-  const prompt = `題目：${current.question}
-學生答案：${document.getElementById("ans").value}
-請批改。第一行只寫「正確」或「錯誤」，之後用繁體中文簡短講解正確解法。`;
-  const text = await ai(prompt);
-  const right = text.trim().startsWith("正確");
-  log.push({day: new Date().toISOString().slice(0, 10), topic: current.note.t, right});
-  save("log", log);
-  fb.innerHTML = `<pre class="${right ? "ok" : "bad"}">${esc(text)}</pre>`;
-  renderHome();
-}
-
-/* ---------- 數據：圓形圖、直條圖、折線圖 ---------- */
-function renderStats() {
-  Chart.defaults.color = "#fff";
-  charts.forEach(c => c.destroy()); charts = [];
-  const topics = {};
-  log.forEach(l => {
-    topics[l.topic] ??= {a: 0, r: 0};
-    topics[l.topic].a++; if (l.right) topics[l.topic].r++;
-  });
-  const names = Object.keys(topics);
-  const total = log.length, ok = log.filter(l => l.right).length;
-  document.getElementById("stats").innerHTML = `
-    <div class="card"><h3>總答對率：${total ? Math.round(ok / total * 100) : 0}%（${ok}/${total}）</h3></div>
-    <div class="card"><h3>各主題做題比例</h3><canvas id="c1" height="200"></canvas></div>
-    <div class="card"><h3>各主題答對率 %</h3><canvas id="c2" height="200"></canvas></div>
-    <div class="card"><h3>最近 7 日做題數</h3><canvas id="c3" height="200"></canvas></div>`;
-  if (!total) return;
-  const colors = ["#6a5cff", "#ff5fa2", "#00d4ff", "#ffb347", "#5dffa0", "#c084fc"];
-  charts.push(new Chart(document.getElementById("c1"), {type: "pie", data: {labels: names,
-    datasets: [{data: names.map(n => topics[n].a), backgroundColor: colors}]}}));
-  charts.push(new Chart(document.getElementById("c2"), {type: "bar", data: {labels: names,
-    datasets: [{label: "答對率", data: names.map(n => Math.round(topics[n].r / topics[n].a * 100)),
-    backgroundColor: colors}]}, options: {scales: {y: {min: 0, max: 100}}}}));
-  const days = [...Array(7)].map((_, i) => {
-    const d = new Date(); d.setDate(d.getDate() - 6 + i); return d.toISOString().slice(0, 10);
-  });
-  charts.push(new Chart(document.getElementById("c3"), {type: "line", data: {labels: days.map(d => d.slice(5)),
-    datasets: [{label: "題數", data: days.map(d => log.filter(l => l.day === d).length),
-    borderColor: "#ff5fa2", tension: .3}]}}));
-}
-
-/* ---------- 腦圖 ---------- */
-let mind = load("mind", {t: "我的主題", c: []});
-let selP = "";
-const byPath = p => { let n = mind; if (p !== "") p.split(".").forEach(i => n = n.c[+i]); return n; };
-
-function layout(n, d, st, p) {
-  n.p = p; n.x = 20 + d * 200; n.w = Math.max(80, n.t.length * 16 + 24);
-  if (!n.c || !n.c.length) { n.y = st.y; st.y += 56; }
-  else {
-    n.c.forEach((ch, i) => layout(ch, d + 1, st, p === "" ? String(i) : p + "." + i));
-    n.y = (n.c[0].y + n.c[n.c.length - 1].y) / 2;
+/* ===== 尺形拉桿 ===== */
+function ruler(host, o) {
+  const {min, max, step = 1, label, dec = 0, onChange = () => {}} = o, PAD = 26, TW = 30;
+  let cv = Math.min(max, Math.max(min, o.value ?? min)), vel = 0, raf = 0, drag = false, W = 0, lastT = 0, lastV = 0;
+  const n = Math.round((max - min) / step), stride = Math.max(1, Math.ceil(n / 40));
+  let ticks = "";
+  for (let i = 0; i <= n; i += stride)
+    ticks += `<i class="rl-t${(i / stride) % 5 === 0 ? " m" : ""}" style="left:calc(${PAD}px + (100% - ${2 * PAD}px) * ${i / n})"></i>`;
+  host.className = "rl";
+  host.innerHTML = `<div class="rl-head"><span>${esc(label)}</span><b class="mono"></b></div>
+    <div class="rl-track" tabindex="0" role="slider" aria-label="${esc(label)}" aria-valuemin="${min}" aria-valuemax="${max}">${ticks}
+    <div class="rl-thumb"><em class="rl-tip mono"></em></div></div>
+    <div class="rl-ends mono"><span>${min}</span><span>${max}</span></div>`;
+  const tr = host.querySelector(".rl-track"), th = host.querySelector(".rl-thumb"), tip = host.querySelector(".rl-tip"), hv = host.querySelector(".rl-head b");
+  const fmt = v => (Math.abs(v) < 1e-9 ? 0 : v).toFixed(dec);
+  const snap = v => Math.min(max, Math.max(min, Math.round((v - min) / step) * step + min));
+  function render() {
+    const x = PAD + (cv - min) / (max - min) * (W - 2 * PAD) - TW / 2;
+    th.style.transform = `translateX(${x}px)`;
+    const s = fmt(cv); tip.textContent = s; hv.textContent = s; tr.setAttribute("aria-valuenow", s);
   }
+  function fromX(cx) {
+    const r = tr.getBoundingClientRect();
+    const f = (cx - r.left - tr.clientLeft - PAD) / (tr.clientWidth - 2 * PAD);
+    return min + Math.min(1, Math.max(0, f)) * (max - min);
+  }
+  function settle(t = snap(cv)) {
+    cancelAnimationFrame(raf); let last = performance.now();
+    const k = 240, c = 15;
+    const tick = now => {
+      const dt = Math.min(.032, Math.max(0, (now - last) / 1000)); last = now;
+      vel += (-k * (cv - t) - c * vel) * dt;
+      cv = Math.min(max, Math.max(min, cv + vel * dt));
+      render(); onChange(cv);
+      if (Math.abs(cv - t) < step * .003 && Math.abs(vel) < step * .03) { cv = t; vel = 0; render(); onChange(cv); return; }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+  }
+  tr.addEventListener("pointerdown", e => {
+    drag = true; cancelAnimationFrame(raf); tr.setPointerCapture(e.pointerId); tr.classList.add("on");
+    cv = fromX(e.clientX); vel = 0; lastT = performance.now(); lastV = cv; render(); onChange(cv);
+  });
+  tr.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const nv = fromX(e.clientX), now = performance.now(), dt = (now - lastT) / 1000;
+    if (dt > .008) { vel = .6 * vel + .4 * ((nv - lastV) / dt); lastT = now; lastV = nv; }
+    cv = nv; render(); onChange(cv);
+  });
+  const end = () => {
+    if (!drag) return; drag = false; tr.classList.remove("on");
+    vel = Math.max(-step * 10, Math.min(step * 10, vel)); settle();
+  };
+  tr.addEventListener("pointerup", end); tr.addEventListener("pointercancel", end);
+  tr.addEventListener("keydown", e => {
+    const d = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1}[e.key];
+    if (!d) return; e.preventDefault(); vel = 0; settle(snap(snap(cv) + d * step));
+  });
+  new ResizeObserver(() => { W = tr.clientWidth; render(); }).observe(tr);
+}
+
+/* ===== 導航 ===== */
+const PAGES = ["home", "learn", "stats"], TITLES = {home: "主頁", learn: "學習", stats: "數據"};
+function go(p) {
+  page = p;
+  document.querySelectorAll("#navwrap .nb").forEach(b => b.classList.toggle("on", b.dataset.p === p));
+  $("ind").style.transform = `translateY(${PAGES.indexOf(p) * 72}px)`;
+  PAGES.forEach(x => $(x).classList.toggle("on", x === p));
+  $("ptitle").textContent = TITLES[p];
+  ({home: renderHome, learn: renderLearn, stats: renderStats})[p]();
+  $("stage").scrollTop = 0;
+}
+document.querySelectorAll("#navwrap .nb").forEach(b => b.onclick = () => go(b.dataset.p));
+
+(function () {
+  const g = $("grip"), MIN = 88, MAX = 216; let side = MIN, sx = 0, s0 = MIN, dragging = false;
+  const set = v => { side = v; document.documentElement.style.setProperty("--side", v + "px"); document.body.classList.toggle("exp", v > 140); };
+  g.addEventListener("pointerdown", e => { dragging = true; sx = e.clientX; s0 = side; g.setPointerCapture(e.pointerId); document.documentElement.classList.add("drag"); });
+  g.addEventListener("pointermove", e => { if (dragging) set(Math.min(MAX, Math.max(MIN, s0 + e.clientX - sx))); });
+  const end = e => {
+    if (!dragging) return; dragging = false; document.documentElement.classList.remove("drag");
+    const tap = Math.abs(e.clientX - sx) < 4;
+    set(tap ? (side > 140 ? MIN : MAX) : (side > 150 ? MAX : MIN));
+  };
+  g.addEventListener("pointerup", end); g.addEventListener("pointercancel", end);
+})();
+
+/* ===== 主頁 ===== */
+function renderHome() {
+  const due = cards.filter(c => c.due <= today()).length, done = log.filter(l => l.day === today()).length, C = 2 * Math.PI * 44;
+  $("home").innerHTML = `
+  <div class="grid2">
+    <div class="card ringcard">
+      <svg viewBox="0 0 110 110" width="130" height="130"><circle cx="55" cy="55" r="44" fill="none" stroke="#2A2E36" stroke-width="8"/>
+        <circle id="ring" cx="55" cy="55" r="44" fill="none" stroke="#8AB8FF" stroke-width="8" stroke-linecap="round" transform="rotate(-90 55 55)"
+        stroke-dasharray="${C}" stroke-dashoffset="${C}" style="transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)"/></svg>
+      <div><div class="k">今日目標</div><div class="big mono">${done}<span> / <b id="gn" style="font-weight:400">${goal}</b></span></div><div id="goalrl"></div></div>
+    </div>
+    <div class="card"><div class="k">連續學習</div><div class="big mono" style="color:var(--orange)">${streak()}<span> 日</span></div>
+      <div class="k">待複習</div><div class="big mono">${due}<span> 題</span></div>
+      <button class="btn" id="goReview" ${due ? "" : "disabled"}>開始複習</button></div>
+  </div>
+  <div class="card"><div class="k">最近筆記</div>
+    ${notes.slice(-3).reverse().map(x => `<div class="row"><b>${esc(x.t)}</b><span class="sp"></span><span class="chip">筆記</span></div>`).join("") || '<p class="mut">未有筆記，去「學習」新增第一份。</p>'}</div>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => { const r = $("ring"); if (r) r.style.strokeDashoffset = C * (1 - Math.min(1, done / goal)); }));
+  ruler($("goalrl"), {min: 5, max: 50, step: 5, value: goal, label: "每日目標題數", onChange: v => {
+    goal = Math.round(v); save("goal", goal);
+    const g = $("gn"), r = $("ring"); if (g) g.textContent = goal;
+    if (r) r.style.strokeDashoffset = C * (1 - Math.min(1, done / goal));
+  }});
+  $("goReview").onclick = () => { learnTab = "quiz"; startReview(); go("learn"); };
+}
+
+/* ===== 學習 ===== */
+const TABS = [["notes", "筆記"], ["map", "腦圖"], ["quiz", "測驗"], ["lab", "實驗室"]];
+function renderLearn() {
+  $("learn").innerHTML = `<div class="tabs">${TABS.map(([k, n]) => `<button class="tab ${k === learnTab ? "on" : ""}" data-t="${k}">${n}</button>`).join("")}<i class="tabind"></i></div><div id="pane"></div>`;
+  document.querySelectorAll("#learn .tab").forEach(b => b.onclick = () => setTab(b.dataset.t));
+  moveInd(); paneRender();
+}
+function moveInd() {
+  const on = document.querySelector("#learn .tab.on"), i = document.querySelector("#learn .tabind");
+  if (on && i) { i.style.left = on.offsetLeft + "px"; i.style.width = on.offsetWidth + "px"; }
+}
+function setTab(k) {
+  learnTab = k;
+  document.querySelectorAll("#learn .tab").forEach(x => x.classList.toggle("on", x.dataset.t === k));
+  moveInd(); paneRender();
+}
+function paneRender() {
+  const p = $("pane"); p.classList.remove("pin"); void p.offsetWidth; p.classList.add("pin");
+  ({notes: renderNotes, map: renderMap, quiz: renderQuiz, lab: renderLab})[learnTab](p);
+}
+
+function renderNotes(p) {
+  p.innerHTML = `<div class="card"><div class="k">新增筆記</div>
+    <input id="nt" placeholder="標題，例如：二次方程">
+    <textarea id="nn" placeholder="筆記內容"></textarea>
+    <textarea id="nex" placeholder="例題同解法（貼課本嘅例題同步驟，AI 會跟住你嘅解法出類似題）"></textarea>
+    <button class="btn" id="nadd">儲存</button></div>
+    <div class="card"><div class="k">我的筆記 · ${notes.length}</div>
+    ${notes.map((x, i) => `<div class="row"><b>${esc(x.t)}</b><span class="sp"></span>
+      <button class="btn sm" data-q="${i}">AI 出題</button><button class="btn sm ghost" data-m="${i}">生成腦圖</button><button class="btn sm ghost" data-d="${i}">刪除</button></div>`).join("") || '<p class="mut">未有筆記</p>'}</div>`;
+  $("nadd").onclick = () => {
+    const t = $("nt").value.trim(); if (!t) return shake($("nt"));
+    notes.push({t, n: $("nn").value, ex: $("nex").value}); save("notes", notes); renderNotes(p);
+  };
+  p.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { notes.splice(+b.dataset.d, 1); save("notes", notes); renderNotes(p); });
+  p.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { setTab("quiz"); startQuiz(+b.dataset.q); });
+  p.querySelectorAll("[data-m]").forEach(b => b.onclick = () => aiMind(+b.dataset.m));
+}
+
+/* ----- 腦圖 ----- */
+const byPath = p => { let n = mind; if (p !== "") p.split(".").forEach(i => n = n.c[+i]); return n; };
+function layout(n, d, st, p) {
+  n.p = p; n.x = 20 + d * 210; n.w = Math.max(84, n.t.length * 16 + 28);
+  if (!n.c || !n.c.length) { n.y = st.y; st.y += 58; }
+  else { n.c.forEach((ch, i) => layout(ch, d + 1, st, p === "" ? String(i) : p + "." + i)); n.y = (n.c[0].y + n.c[n.c.length - 1].y) / 2; }
   st.maxX = Math.max(st.maxX, n.x + n.w);
 }
-
-function renderMap() {
-  const st = {y: 30, maxX: 0};
-  layout(mind, 0, st, "");
+function renderMap(p) {
+  const st = {y: 34, maxX: 0}; layout(mind, 0, st, "");
   let lines = "", boxes = "";
   (function draw(n) {
     (n.c || []).forEach(ch => {
       const x1 = n.x + n.w, y1 = n.y, x2 = ch.x, y2 = ch.y, mx = (x1 + x2) / 2;
-      lines += `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" stroke="#ffffff88" fill="none" stroke-width="2"/>`;
-      draw(ch);
+      lines += `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" stroke="#666C78" fill="none" stroke-width="1.5"/>`; draw(ch);
     });
     const on = n.p === selP;
-    boxes += `<g data-p="${n.p}" style="cursor:pointer">
-      <rect x="${n.x}" y="${n.y - 20}" width="${n.w}" height="40" rx="14"
-        fill="${on ? "#ff5fa2" : "#6a5cff"}" stroke="#fff" stroke-width="${on ? 3 : 1}"/>
-      <text x="${n.x + n.w / 2}" y="${n.y + 5}" fill="#fff" font-size="15" text-anchor="middle">${esc(n.t)}</text></g>`;
-  })(mind);
-  document.getElementById("mapPage").innerHTML = `
-    <div class="card"><h3>腦圖（撳一個框選取）</h3>
-      <button class="go" id="mAdd">加子節點</button>
-      <button class="go" id="mRen">改名</button>
-      <button id="mDel">刪除</button>
-      <hr style="opacity:.2">
-      <select id="mnote">${noteOptions()}</select>
-      <button class="go" id="mAi">AI 由筆記生成腦圖</button>
-      <div id="mmsg"></div></div>
-    <div class="card" style="overflow:auto">
-      <svg width="${st.maxX + 40}" height="${st.y + 20}">${lines}${boxes}</svg></div>`;
-  document.querySelectorAll("#mapPage g").forEach(g => g.onclick = () => { selP = g.dataset.p; renderMap(); });
-  document.getElementById("mAdd").onclick = () => {
-    const t = prompt("新節點名稱"); if (!t) return;
-    const n = byPath(selP); (n.c ??= []).push({t, c: []}); save("mind", mind); renderMap();
-  };
-  document.getElementById("mRen").onclick = () => {
-    const t = prompt("新名稱", byPath(selP).t); if (!t) return;
-    byPath(selP).t = t; save("mind", mind); renderMap();
-  };
-  document.getElementById("mDel").onclick = () => {
-    if (selP === "") return alert("根節點唔可以刪除");
-    const parts = selP.split("."), idx = +parts.pop();
-    byPath(parts.join(".")).c.splice(idx, 1); selP = ""; save("mind", mind); renderMap();
-  };
-  document.getElementById("mAi").onclick = async () => {
-    const note = notes[document.getElementById("mnote").value];
-    if (!note) return alert("先去「學習」加筆記");
-    const msg = document.getElementById("mmsg");
-    msg.textContent = "AI 整緊腦圖…";
-    try {
-      const t = await ai(`將以下筆記整理成腦圖，只輸出 JSON，格式 {"t":"主題","c":[{"t":"子主題","c":[]}]}，最多 3 層，每個節點文字短過 12 字，繁體中文。
-筆記：${note.n}
-例題：${note.ex}`);
-      mind = jparse(t); selP = ""; save("mind", mind); renderMap();
-    } catch (e) { msg.textContent = "出錯：" + e; }
-  };
-}
-
-/* ---------- 測驗：一題一題、即時回饋 ---------- */
-let qz = null;
-
-function renderQuiz() {
-  const el = document.getElementById("quizPage");
-  if (!qz) {
-    el.innerHTML = `<div class="card"><h3>開始測驗</h3>
-      <select id="qnote">${noteOptions()}</select>
-      <button class="go" id="qgo">AI 出 5 題</button><div id="qmsg"></div></div>`;
-    document.getElementById("qgo").onclick = startQuiz; return;
-  }
-  if (qz.done) {
-    el.innerHTML = `<div class="card"><h2>完成 🎉</h2>
-      <p>答對 ${qz.right} / ${qz.qs.length}</p><p>獲得 ${qz.xp} XP</p>
-      <button class="go" id="qagain">再嚟一次</button></div>`;
-    document.getElementById("qagain").onclick = () => { qz = null; renderQuiz(); }; return;
-  }
-  const q = qz.qs[qz.i], pk = qz.picked;
-  el.innerHTML = `<div class="card">
-    <div class="bar"><div style="width:${qz.i / qz.qs.length * 100}%"></div></div>
-    <p>${"❤️".repeat(qz.hearts)} ｜ ⭐ ${qz.xp} XP ｜ 第 ${qz.i + 1}/${qz.qs.length} 題</p>
-    <h3>${esc(q.q)}</h3>
-    ${q.options.map((o, k) => {
-      let bg = "rgba(255,255,255,.15)";
-      if (pk !== null) bg = k === q.answer ? "#1f9d55" : (k === pk ? "#c62828" : bg);
-      return `<button data-k="${k}" style="display:block;width:100%;margin:8px 0;padding:14px;border:1px solid rgba(255,255,255,.3);border-radius:16px;font-size:16px;color:#fff;background:${bg}">${esc(o)}</button>`;
-    }).join("")}
-    ${pk !== null ? `<p class="${pk === q.answer ? "ok" : "bad"}">${pk === q.answer ? "正確！" : "唔啱喎。"} ${esc(q.why)}</p>
-      <button class="go" id="qnext">繼續</button>` : ""}</div>`;
-  el.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
-    if (qz.picked !== null) return;
-    const k = +b.dataset.k; qz.picked = k;
-    const right = k === q.answer;
-    if (right) { qz.xp += 10; qz.right++; } else qz.hearts--;
-    log.push({day: new Date().toISOString().slice(0, 10), topic: qz.note.t, right});
-    save("log", log); renderQuiz();
-  });
-  if (pk !== null) document.getElementById("qnext").onclick = () => {
-    qz.i++; qz.picked = null;
-    if (qz.i >= qz.qs.length || qz.hearts <= 0) qz.done = true;
-    renderQuiz();
-  };
-}
-
-async function startQuiz() {
-  const note = notes[document.getElementById("qnote").value];
-  if (!note) return alert("先去「學習」加筆記");
-  const msg = document.getElementById("qmsg");
-  msg.textContent = "AI 出緊題目…";
-  try {
-    const t = await ai(`你係老師。根據以下筆記同例題，出 5 題「類似但唔同數字或情境」嘅四選一選擇題，由易到難。
-只輸出 JSON 陣列，格式 [{"q":"題目","options":["A","B","C","D"],"answer":0,"why":"一句解釋"}]，answer 係正確選項嘅序號 0-3。繁體中文。
-筆記：${note.n}
-例題與解法：${note.ex}`);
-    qz = {note, qs: jparse(t), i: 0, hearts: 3, xp: 0, right: 0, picked: null, done: false};
-    renderQuiz();
-  } catch (e) { msg.textContent = "出錯：" + e; }
-}
-
-/* ---------- 切換頁面 ---------- */
-document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
-  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
-  document.querySelectorAll("main section").forEach(s => s.hidden = s.id !== b.dataset.p);
-  ({home: renderHome, learn: renderLearn, stats: renderStats,
-    mapPage: renderMap, quizPage: renderQuiz})[b.dataset.p]();
-});
-
-/* ---------- AI 問答框 ---------- */
-document.getElementById("askgo").onclick = async () => {
-  const q = document.getElementById("askin").value.trim();
-  if (!q) return;
-  const box = document.getElementById("answer");
-  const txt = document.getElementById("answerText");
-  box.style.display = "block";
-  txt.textContent = "思考中…";
-  try { txt.innerHTML = "<pre>" + esc(await ai("你係親切嘅學習助手，用繁體中文簡單清楚咁解答：" + q)) + "</pre>"; }
-  catch (e) { txt.textContent = "出錯：" + e; }
-};
-
-renderHome();
-</script>
-</body>
-</html>
+    boxes += `<g data-p="${n.p}" style="cursor:pointer"><rect x="${n.x}" y="${n.y - 20}" width="${n.w}" height="40" rx="20" fill="${on ? "#8AB8FF" : "#1E2128"}" stroke="${on ? "#8AB8FF" : "#2A2E36"}"/>
+      <text x="${n.x + n.w / 2}" y="${n.y + 5}" fill="${on ? "#0E0F12" : "#ECEEF2"}" font-size="14" text-anchor="middle">${esc(n.t
