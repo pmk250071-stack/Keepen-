@@ -1,15 +1,38 @@
 <style>
-body{margin:0;height:100vh;background:#0E0F12;font-family:-apple-system,sans-serif;color:#ECEEF2}
-#veil{position:fixed;inset:0;background:rgba(14,15,18,.35);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0);opacity:0;pointer-events:none;transition:opacity .5s,backdrop-filter .5s,-webkit-backdrop-filter .5s}
-#tray{position:fixed;left:50%;bottom:28px;width:min(640px,92vw);padding:18px;border-radius:32px;background:rgba(60,64,74,.55);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(28px) saturate(1.4);-webkit-backdrop-filter:blur(28px) saturate(1.4);transform:translate(-50%,60px) scale(.96);opacity:0;pointer-events:none;transition:transform .6s cubic-bezier(.34,1.56,.64,1),opacity .4s}
-body.open #veil{opacity:1;pointer-events:auto;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-body.open #tray{transform:translate(-50%,0) scale(1);opacity:1;pointer-events:auto}
-.tools{display:flex;gap:12px;align-items:center;justify-content:center}
-.tool{width:54px;height:54px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:20px}
-.pill{border:0;border-radius:999px;padding:12px 28px;background:#3A3D45;color:#fff;font-size:18px}
+body{margin:0;height:100vh;overflow:hidden;color:#fff;font-family:-apple-system,sans-serif;background:radial-gradient(circle at 70% 65%,#2f5a96,#0E0F12 62%)}
+#L{position:fixed;left:12px;top:12px;width:288px;height:288px;touch-action:none;user-select:none;-webkit-user-select:none}
+#glass{position:absolute;inset:0;background:rgba(80,86,100,.45);backdrop-filter:blur(28px) saturate(1.5);-webkit-backdrop-filter:blur(28px) saturate(1.5);
+ clip-path:path("M36,0 H252 A36,36 0 0 1 252,72 H96 A24,24 0 0 0 72,96 V252 A36,36 0 0 1 0,252 V36 A36,36 0 0 1 36,0 Z")}
+#edge{position:absolute;inset:0;pointer-events:none}
+#th{position:absolute;left:0;top:0;width:56px;height:56px;border-radius:18px;background:rgba(255,255,255,.26);border:1px solid rgba(255,255,255,.4);
+ box-shadow:0 8px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.5);will-change:transform}
+.it{position:absolute;width:56px;height:56px;display:grid;place-items:center;font-size:22px;opacity:.55;pointer-events:none;transition:opacity .25s,transform .4s cubic-bezier(.34,1.56,.64,1)}
+.it.on{opacity:1;transform:scale(1.2)}
+#out{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-size:34px;font-weight:600}
 </style>
-<button class="pill" onclick="document.body.classList.add('open')">view</button>
-<div id="veil" onclick="document.body.classList.remove('open')"></div>
-<div id="tray"><div class="tools">
- <button class="tool">✏️</button><button class="tool">🖍</button><button class="tool">🧽</button><button class="tool">📏</button><button class="tool">🧮</button>
- <button class="pill" onclick="document.body.classList.remove('open')">done</button></div></div>
+<div id="L">
+  <div id="glass"></div>
+  <svg id="edge" viewBox="0 0 288 288"><path d="M36,0 H252 A36,36 0 0 1 252,72 H96 A24,24 0 0 0 72,96 V252 A36,36 0 0 1 0,252 V36 A36,36 0 0 1 36,0 Z" fill="none" stroke="rgba(255,255,255,.18)"/></svg>
+  <div id="th"></div>
+</div>
+<div id="out"></div>
+<script>
+const P=[[36,252],[36,180],[36,108],[36,36],[108,36],[180,36],[252,36]];
+const IC=["📊","📖","🏠","⚙️","🃏","✨","✅"], NAMES=["數據","學習","主頁","設定","Flash cards","Briefer","Test"];
+const L=document.getElementById("L"),th=document.getElementById("th"),out=document.getElementById("out");
+P.forEach((p,i)=>{const d=document.createElement("div");d.className="it";d.textContent=IC[i];d.style.left=(p[0]-28)+"px";d.style.top=(p[1]-28)+"px";L.appendChild(d)});
+const items=[...document.querySelectorAll(".it")];
+const cl=v=>Math.min(252,Math.max(36,v));
+const put=(x,y)=>th.style.transform=`translate(${x-28}px,${y-28}px)`;
+const near=(x,y)=>{let b=0,d=1e9;P.forEach((p,i)=>{const q=(p[0]-x)**2+(p[1]-y)**2;if(q<d){d=q;b=i}});return b};
+const pt=e=>{const r=L.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,a=[36,cl(y)],b=[cl(x),36];
+ return ((a[0]-x)**2+(a[1]-y)**2<(b[0]-x)**2+(b[1]-y)**2)?a:b};
+let cur=3,drag=false;
+const sel=i=>{cur=i;items.forEach((e,k)=>e.classList.toggle("on",k===i));out.textContent=NAMES[i]};
+const move=e=>{const [x,y]=pt(e);put(x,y);sel(near(x,y))};
+L.addEventListener("pointerdown",e=>{drag=true;L.setPointerCapture(e.pointerId);th.style.transition="none";move(e)});
+L.addEventListener("pointermove",e=>{if(drag)move(e)});
+const end=()=>{if(!drag)return;drag=false;th.style.transition="transform .55s cubic-bezier(.34,1.56,.64,1)";put(...P[cur])};
+L.addEventListener("pointerup",end);L.addEventListener("pointercancel",end);
+th.style.transition="none";put(...P[3]);sel(3);
+</script>
