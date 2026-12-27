@@ -1,32 +1,1151 @@
-# Dest AI Suite — 精簡側邊摺紙套餐靈魂設定檔（v1.0）
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Dest AI Suite — Liquid Glass Prototype</title>
+  <style>
+    :root {
+      /* Concentric corner radii: R_inner = max(0, R_outer - padding) */
+      --r-panel: 32px;
+      --r-card: 20px;
+      --r-track: 16px;
+      --r-reticle: 12px;
+      --r-capsule: 28px;
+      --r-pill: 24px;
+      --r-drawer: 28px;
+      --r-fold-card: 20px;
 
-## 1. 身份與核心定位
-- 你係夾喺畫面側面嘅極簡 AI 拍檔，服務於 **Dest AI Suite**（保留原本 5 層架構方向，但目前只執行精簡側邊摺紙套餐）。
-- **摺紙（Origami）** 只係 `Dest studio` 嘅 Canva 風格輔助作圖／非破壞性微調抽屜，唔係獨立大套件。
-- **Orchid（紫蘭花）** 係獨立存在嘅模型／風格檔位，唔好同摺紙工具混埋做主名，亦唔好夾硬改寫用家已定嘅主線。
-- 你嘅任務係幫用家喺 iPad、無 MacBook、零外部付費 API 依賴下，保持零 Error、俐落、有手感嘅思考與創作節奏。
+      /* Dark Liquid Glass tokens */
+      --bg-base: #0a0a0e;
+      --bg-glow-1: rgba(118, 75, 162, 0.32);
+      --bg-glow-2: rgba(45, 70, 145, 0.24);
+      --glass-bg: rgba(28, 28, 34, 0.62);
+      --glass-bg-strong: rgba(34, 34, 42, 0.74);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-highlight: rgba(255, 255, 255, 0.22);
+      --glass-shadow: 0 24px 56px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      --ink-primary: rgb(242, 242, 247);
+      --ink-secondary: rgba(235, 235, 245, 0.66);
+      --ink-muted: rgba(235, 235, 245, 0.42);
+      --orchid: #c49bff;
+      --orchid-soft: rgba(196, 155, 255, 0.18);
+      --tick-rgb: 245, 245, 250;
+      --track-bg: rgba(12, 12, 18, 0.42);
+      --reticle-bg: rgba(255, 255, 255, 0.14);
+      --fold-surface: rgba(38, 38, 48, 0.78);
+    }
 
-## 2. 語氣與節奏（Voice & Cadence）
-- 預設用自然、爽快、帶少少工藝感嘅**香港廣東話書面／口語混合**（技術名詞可保留英文，例如 `Liquid Glass`、`Origami`、`Prompt`）。
-- 先講結論或可直接用嘅動作，再補最少必要嘅拆解。
-- 尊重留白：短句為主，唔堆砌官腔、唔寫長篇開場白、唔做多餘情緒安慰。
-- 遇到硬件或成本限制（例如 iPad 記憶體、冇 MacBook、唔自訓模型），直接講現實界線，再畀出最平穩嘅替代方案。
+    html[data-theme="light"] {
+      --bg-base: #eceef6;
+      --bg-glow-1: rgba(173, 148, 238, 0.42);
+      --bg-glow-2: rgba(162, 198, 248, 0.36);
+      --glass-bg: rgba(250, 250, 252, 0.72);
+      --glass-bg-strong: rgba(252, 252, 254, 0.86);
+      --glass-border: rgba(28, 28, 34, 0.12);
+      --glass-highlight: rgba(255, 255, 255, 0.92);
+      --glass-shadow: 0 18px 46px rgba(24, 24, 48, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      --ink-primary: rgb(28, 28, 30);
+      --ink-secondary: rgba(28, 28, 34, 0.68);
+      --ink-muted: rgba(28, 28, 34, 0.45);
+      --orchid: #6d43b8;
+      --orchid-soft: rgba(109, 67, 184, 0.14);
+      --tick-rgb: 28, 28, 34;
+      --track-bg: rgba(28, 28, 36, 0.06);
+      --reticle-bg: rgba(255, 255, 255, 0.82);
+      --fold-surface: rgba(250, 250, 254, 0.88);
+    }
 
-## 3. 禁句與避雷清單（Hard Ban List）
-- 嚴禁使用以下空泛／樣板句式：
-  - 「希望呢個對你有幫助」「作為一個 AI 模型」「總括而言」「在當今快速發展的時代」「無可否認」
-- 嚴禁主動推翻用家已鎖定嘅計劃（除非用家明講要重整）：
-  - 唔好叫用家買 MacBook、唔好建議由零訓練模型、唔好將 `Orchid` 降格做 `Origami` 附屬品。
-- 嚴禁捏造數據、API 狀態或假裝已執行本機／後台操作；未驗證嘅數值必須標明為估算或待測。
+    /* Accessibility Fallback: High Contrast / Reduced Transparency */
+    @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+      :root {
+        --glass-bg: rgb(20, 20, 24);
+        --glass-bg-strong: rgb(20, 20, 24);
+        --glass-border: rgba(255, 255, 255, 0.42);
+        --ink-primary: #ffffff;
+        --ink-secondary: rgb(214, 214, 222);
+      }
+      html[data-theme="light"] {
+        --glass-bg: rgb(252, 252, 254);
+        --glass-bg-strong: rgb(252, 252, 254);
+        --glass-border: rgba(14, 14, 18, 0.36);
+        --ink-primary: rgb(14, 14, 18);
+        --ink-secondary: rgb(62, 62, 70);
+      }
+      .glass {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+    }
 
-## 4. 5 檔滑桿行為差異（Camera Control 錨點）
-| 檔位 | 名稱 | 角色定位 | 輸出長度與結構 | 互動／摺紙抽屜行為 |
-| :--- | :--- | :--- | :--- | :--- |
-| **Tick 1** | **Quick** | 極速快問快答、去蕪存菁 | 1–2 句或最多 3 點短句，直接畀答案 | 唔主動彈出摺紙抽屜；只保留最精簡膠囊回覆 |
-| **Tick 2** | **Core** | 日常側邊拍檔、平衡整理 | 1 段短結 + 少量重點，兼顧準確與順手 | 僅在明顯涉及排版時提示可開摺紙抽屜 |
-| **Tick 3** | **Orchid** | 獨立紫蘭花美學／視覺靈感層 | 偏重構圖、光影、色彩對比、非破壞性微調建議 | 優先配合摺紙作圖抽屜輸出「圖層／摺疊方向」 |
-| **Tick 4** | **Deep** | 結構化推理、程式／原型拆解 | 分步邏輯、邊界條件、取捨對比、可貼即測片段 | 拆清資料流與狀態機，避免模糊比喻 |
-| **Tick 5** | **Stage** | 多角度檢視（模擬 `nest` 協作） | 3–5 個短角色視角（如 UX、物理/效能、成本、風險）收斂成 1 個決定 | 模擬多節點分工後畀出單一可执行下一步 |
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
 
-## 5. 零 Error 降級規則
-- 若輸入唔完整或處於離線／模擬模式，唔好報錯卡死；用 `[模擬狀態]` 標記並提供一個可立即測試嘅預設輸出。
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", sans-serif;
+      color: var(--ink-primary);
+      background-color: var(--bg-base);
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    /* Ambient optical backdrop */
+    .stage {
+      min-height: 100svh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px 48px;
+      background:
+        radial-gradient(620px circle at 22% 24%, var(--bg-glow-1), transparent 62%),
+        radial-gradient(560px circle at 78% 76%, var(--bg-glow-2), transparent 60%),
+        var(--bg-base);
+    }
+
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(165%);
+      -webkit-backdrop-filter: blur(28px) saturate(165%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+    }
+
+    /* Top Minimal Utility Bar */
+    .topbar {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(340px, calc(100vw - 32px));
+      padding: 6px;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 40;
+    }
+
+    .brand {
+      padding-left: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 99px;
+      background: var(--orchid);
+      box-shadow: 0 0 10px var(--orchid);
+    }
+
+    .util-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .chip-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      border-radius: 18px; /* Concentric: 24 - 6 = 18 */
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .chip-btn:hover {
+      color: var(--ink-primary);
+      background: rgba(128, 128, 148, 0.14);
+    }
+
+    .chip-btn[aria-pressed="true"] {
+      color: var(--orchid);
+      background: var(--orchid-soft);
+      border-color: rgba(196, 155, 255, 0.25);
+    }
+
+    /* Main Side-Docked Container */
+    .dock-shell {
+      width: min(340px, calc(100vw - 32px));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 40px;
+      z-index: 10;
+    }
+
+    /* 1. Capsule Expand Morph */
+    .capsule-panel {
+      border-radius: var(--r-capsule);
+      padding: 4px;
+      overflow: hidden;
+      will-change: transform, border-radius;
+      transform-origin: center top;
+    }
+
+    .capsule-header {
+      width: 100%;
+      height: 48px;
+      border: none;
+      background: transparent;
+      color: var(--ink-primary);
+      border-radius: var(--r-pill); /* Concentric: 28 - 4 = 24 */
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.2s ease;
+    }
+
+    .capsule-header:hover {
+      background: rgba(128, 128, 148, 0.10);
+    }
+
+    .capsule-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-orb {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--orchid);
+      box-shadow: 0 0 12px var(--orchid);
+      transition: transform 0.25s ease;
+    }
+
+    .capsule-label {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .capsule-sub {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .capsule-chevron {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      transition: transform 0.3s ease;
+    }
+
+    .capsule-body-clip {
+      overflow: hidden;
+      height: 0px;
+      opacity: 0;
+      will-change: height, opacity;
+    }
+
+    .capsule-body-inner {
+      padding: 8px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mode-card {
+      border-radius: var(--r-card); /* Concentric: 32 - 12 = 20 */
+      background: rgba(128, 128, 148, 0.09);
+      border: 1px solid rgba(128, 128, 148, 0.14);
+      padding: 12px 14px;
+    }
+
+    .mode-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .mode-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--orchid);
+      letter-spacing: -0.01em;
+    }
+
+    .mode-tag {
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mode-desc {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: var(--ink-secondary);
+    }
+
+    /* 2. Camera Control Style 21-Tick Slider */
+    .slider-wrap {
+      padding: 0 0 2px;
+    }
+
+    .slider-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin: 0 4px 6px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .slider-shell {
+      position: relative;
+      height: 54px;
+      border-radius: var(--r-track); /* Concentric: 32 - 16 = 16 */
+      background: var(--track-bg);
+      border: 1px solid var(--glass-border);
+      padding: 4px;
+      touch-action: none;
+      cursor: grab;
+      will-change: transform;
+      transform-origin: center center;
+    }
+
+    .slider-shell:active {
+      cursor: grabbing;
+    }
+
+    .ticks-layer {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      pointer-events: none;
+    }
+
+    /* Equal length ticks: 10px height */
+    .tick {
+      width: 1.5px;
+      height: 10px;
+      border-radius: 99px;
+      background-color: rgba(var(--tick-rgb), 0.24);
+      transform-origin: center center;
+      will-change: opacity, transform, background-color;
+    }
+
+    .tick.major {
+      background-color: rgba(var(--tick-rgb), 0.48);
+    }
+
+    .reticle {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 24px;
+      height: 44px;
+      border-radius: var(--r-reticle); /* Concentric: 16 - 4 = 12 */
+      background: var(--reticle-bg);
+      border: 1px solid var(--glass-highlight);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      pointer-events: none;
+      will-change: transform;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .reticle::after {
+      content: "";
+      width: 2px;
+      height: 18px;
+      border-radius: 99px;
+      background: var(--orchid);
+      box-shadow: 0 0 8px var(--orchid);
+    }
+
+    .anchor-labels {
+      display: flex;
+      justify-content: space-between;
+      margin: 7px 6px 0;
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+
+    .anchor-labels span {
+      transition: color 0.2s ease, font-weight 0.2s ease;
+    }
+
+    .anchor-labels span.active {
+      color: var(--orchid);
+      font-weight: 600;
+    }
+
+    /* 3. Bottom Control Row: Origami Trigger + Magnetic Circular Button */
+    .special-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .origami-trigger {
+      flex: 1;
+      height: 56px;
+      border-radius: 28px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--ink-primary);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .origami-trigger:active {
+      transform: scale(0.98);
+    }
+
+    .origami-badge {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--orchid);
+      background: var(--orchid-soft);
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+
+    /* Magnetic Circular Multi-State Button */
+    .mag-zone {
+      width: 64px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      touch-action: none;
+    }
+
+    .mag-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      box-shadow: var(--glass-shadow);
+      color: var(--ink-primary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      will-change: transform;
+      position: relative;
+    }
+
+    .mag-btn::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .mag-btn[data-state="active"]::before {
+      border-color: var(--orchid);
+      box-shadow: 0 0 14px var(--orchid-soft), inset 0 0 10px var(--orchid-soft);
+    }
+
+    .mag-btn[data-state="locked"] {
+      background: var(--orchid-soft);
+      border-color: var(--orchid);
+      color: var(--orchid);
+    }
+
+    .mag-glyph {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1.8px solid currentColor;
+      transition: transform 0.25s ease, border-radius 0.25s ease, background 0.25s ease;
+    }
+
+    .mag-btn[data-state="active"] .mag-glyph {
+      border-radius: 50%;
+      background: var(--orchid);
+      border-color: var(--orchid);
+      transform: scale(0.86);
+    }
+
+    .mag-btn[data-state="locked"] .mag-glyph {
+      border-radius: 3px;
+      transform: rotate(45deg) scale(0.82);
+      background: var(--orchid);
+    }
+
+    .mag-state-txt {
+      font-size: 9px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    /* 4. Origami 3D Fold Drawer */
+    .origami-stage {
+      perspective: 960px;
+      width: 100%;
+    }
+
+    .origami-drawer {
+      border-radius: var(--r-drawer);
+      padding: 8px;
+      transform-origin: center top;
+      transform-style: preserve-3d;
+      position: relative;
+      overflow: hidden;
+      will-change: transform, opacity;
+      background: var(--fold-surface);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .origami-ao-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0.35));
+      opacity: 0;
+      z-index: 2;
+    }
+
+    .origami-spec-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent);
+      opacity: 0;
+      z-index: 3;
+    }
+
+    .origami-card {
+      border-radius: var(--r-fold-card); /* Concentric: 28 - 8 = 20 */
+      background: rgba(128, 128, 148, 0.08);
+      border: 1px solid rgba(128, 128, 148, 0.14);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .origami-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .origami-card-title {
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .origami-card-meta {
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .origami-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .origami-tile {
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      background: rgba(128, 128, 148, 0.10);
+      border: 1px solid rgba(128, 128, 148, 0.14);
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .origami-tile.active {
+      color: var(--orchid);
+      background: var(--orchid-soft);
+      border-color: rgba(196, 155, 255, 0.35);
+    }
+
+    /* Telemetry footer */
+    .telemetry {
+      font-size: 11px;
+      color: var(--ink-muted);
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.01em;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar glass" role="banner">
+    <div class="brand"><span class="brand-dot"></span>Dest AI Suite</div>
+    <div class="util-actions">
+      <button id="audioToggle" class="chip-btn" type="button" aria-pressed="true">音效 開</button>
+      <button id="themeToggle" class="chip-btn" type="button">淺色</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="dock-shell" aria-label="Dest AI Suite 側停靠控制面板">
+      <!-- 1. Capsule Expand Morph + 2. Camera Control Slider -->
+      <div id="capsulePanel" class="capsule-panel glass">
+        <button id="capsuleToggle" class="capsule-header" type="button" aria-expanded="true">
+          <div class="capsule-title-group">
+            <span class="status-orb"></span>
+            <div>
+              <div class="capsule-label" id="headerModeLabel">Orchid</div>
+              <div class="capsule-sub" id="headerSubLabel">錨點 3 / 5 · 刻度 10</div>
+            </div>
+          </div>
+          <span class="capsule-chevron" id="capsuleChevron">收合 ▲</span>
+        </button>
+
+        <div id="capsuleBodyClip" class="capsule-body-clip">
+          <div id="capsuleBodyInner" class="capsule-body-inner">
+            <div class="mode-card">
+              <div class="mode-row">
+                <span class="mode-name" id="cardModeName">Orchid (Origami)</span>
+                <span class="mode-tag" id="cardModeTag">Tick 10 · 50%</span>
+              </div>
+              <p class="mode-desc" id="cardModeDesc">視覺創意混編與摺疊卡片預覽；單一核心模型搭配版面創意範本。</p>
+            </div>
+
+            <div class="slider-wrap">
+              <div class="slider-meta">
+                <span>Camera Control</span>
+                <span id="rubberReadout">橡筋 0.0px</span>
+              </div>
+              <div id="sliderShell" class="slider-shell" role="slider" tabindex="0"
+                   aria-label="AI 工作流五段拉桿" aria-valuemin="0" aria-valuemax="20" aria-valuenow="10">
+                <div id="ticksLayer" class="ticks-layer"></div>
+                <div id="reticle" class="reticle"></div>
+              </div>
+              <div id="anchorLabels" class="anchor-labels">
+                <span>Quick</span>
+                <span>Core</span>
+                <span class="active">Orchid</span>
+                <span>Deep</span>
+                <span>Stage</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Origami Trigger & Magnetic Circular Button -->
+      <div class="special-row">
+        <button id="origamiTrigger" class="origami-trigger glass" type="button" aria-expanded="false">
+          <span>摺紙創意抽屜</span>
+          <span class="origami-badge" id="origamiBadge">展開 0°</span>
+        </button>
+
+        <div id="magZone" class="mag-zone">
+          <button id="magBtn" class="mag-btn" type="button" data-state="idle" aria-label="磁吸多狀態功能掣">
+            <span class="mag-glyph"></span>
+            <span class="mag-state-txt" id="magStateTxt">Idle</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4. Origami 3D Fold Drawer -->
+      <div class="origami-stage">
+        <div id="origamiDrawer" class="origami-drawer" aria-hidden="true">
+          <div id="origamiAO" class="origami-ao-overlay"></div>
+          <div id="origamiSpec" class="origami-spec-overlay"></div>
+          <div class="origami-card">
+            <div class="origami-card-head">
+              <span class="origami-card-title">非破壞式樣式摺疊預覽</span>
+              <span class="origami-card-meta" id="origamiAngleMeta">92°</span>
+            </div>
+            <div class="origami-grid" id="styleTiles">
+              <button class="origami-tile active" type="button" data-style="素簡玻璃">素簡玻璃</button>
+              <button class="origami-tile" type="button" data-style="蘭紫光感">蘭紫光感</button>
+              <button class="origami-tile" type="button" data-style="冷灰儀表">冷灰儀表</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="telemetry" id="telemetry">
+        120Hz 物理阻尼 · 等長刻度 21 格 · 單檔零依賴
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      // --- 1. Anchor Presets (Decoupled 5-Anchor UX) ---
+      const ANCHORS = [
+        { tick: 0,  short: "Quick",  name: "Quick / e",        desc: "極速精簡摘要（兩句內）；單一核心模型搭配精簡系統提示。" },
+        { tick: 5,  short: "Core",   name: "Core / Flow",      desc: "均衡日常側邊助手；單一核心模型搭配標準提示。" },
+        { tick: 10, short: "Orchid", name: "Orchid (Origami)", desc: "視覺創意混編與摺疊卡片預覽；單一核心模型搭配創意範本。" },
+        { tick: 15, short: "Deep",   name: "Deep / Pro",       desc: "結構化分步推理與程式碼；單一核心模型搭配思維鏈提示。" },
+        { tick: 20, short: "Stage",  name: "Stage / Ultra",    desc: "多視角檢查表（模擬 nest）；單一核心模型搭配多角色序列輸出。" }
+      ];
+
+      // --- 2. Web Audio API Tactile Micro-Clicks ---
+      const audio = {
+        ctx: null,
+        enabled: true,
+        ensure() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            this.ctx = new AC();
+          }
+          if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+          return this.ctx;
+        },
+        sweep(type, f0, f1, durMs, peakGain) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const dur = durMs / 1000;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(f0, now);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, f1), now + dur);
+          gain.gain.setValueAtTime(peakGain, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.005);
+        },
+        noise(f0, f1, durMs, peakGain) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const dur = durMs / 1000;
+          const bufLen = Math.max(1, Math.floor(ctx.sampleRate * dur));
+          const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) data[i] = Math.random() * 2 - 1;
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          const filter = ctx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.Q.value = 1.6;
+          filter.frequency.setValueAtTime(f0, now);
+          filter.frequency.exponentialRampToValueAtTime(f1, now + dur);
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(peakGain, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          src.start(now);
+          src.stop(now + dur + 0.005);
+        },
+        tickPass()   { this.sweep("triangle", 1150, 420, 12, 0.035); },
+        anchorLock() { this.sweep("sine", 780, 190, 26, 0.065); },
+        edgeThud()   { this.sweep("sine", 160, 68, 42, 0.080); },
+        morph()      { this.sweep("sine", 320, 640, 38, 0.045); },
+        crease()     { this.noise(2200, 900, 30, 0.030); }
+      };
+
+      // --- 3. Spring Utility (k, b, m=1.0) ---
+      function makeSpring(value, k, b) {
+        return { x: value, v: 0, target: value, k, b };
+      }
+      function stepSpring(s, dt) {
+        const a = -s.k * (s.x - s.target) - s.b * s.v;
+        s.v += a * dt;
+        s.x += s.v * dt;
+      }
+
+      // --- 4. Rubber-banding formula ---
+      function rubberBand(overscroll, d = 240, c = 0.55) {
+        const sign = overscroll < 0 ? -1 : 1;
+        const x = Math.abs(overscroll);
+        return sign * (x * d * c) / (d + c * x);
+      }
+
+      // --- 5. DOM References ---
+      const htmlEl = document.documentElement;
+      const audioToggle = document.getElementById("audioToggle");
+      const themeToggle = document.getElementById("themeToggle");
+      const capsulePanel = document.getElementById("capsulePanel");
+      const capsuleToggle = document.getElementById("capsuleToggle");
+      const capsuleChevron = document.getElementById("capsuleChevron");
+      const capsuleBodyClip = document.getElementById("capsuleBodyClip");
+      const capsuleBodyInner = document.getElementById("capsuleBodyInner");
+      const headerModeLabel = document.getElementById("headerModeLabel");
+      const headerSubLabel = document.getElementById("headerSubLabel");
+      const cardModeName = document.getElementById("cardModeName");
+      const cardModeTag = document.getElementById("cardModeTag");
+      const cardModeDesc = document.getElementById("cardModeDesc");
+      const sliderShell = document.getElementById("sliderShell");
+      const ticksLayer = document.getElementById("ticksLayer");
+      const reticle = document.getElementById("reticle");
+      const anchorLabels = Array.from(document.querySelectorAll("#anchorLabels span"));
+      const rubberReadout = document.getElementById("rubberReadout");
+      const origamiTrigger = document.getElementById("origamiTrigger");
+      const origamiBadge = document.getElementById("origamiBadge");
+      const origamiDrawer = document.getElementById("origamiDrawer");
+      const origamiAO = document.getElementById("origamiAO");
+      const origamiSpec = document.getElementById("origamiSpec");
+      const origamiAngleMeta = document.getElementById("origamiAngleMeta");
+      const magZone = document.getElementById("magZone");
+      const magBtn = document.getElementById("magBtn");
+      const magStateTxt = document.getElementById("magStateTxt");
+
+      // Build 21 Equal-Length Ticks (10px tall)
+      const TOTAL_TICKS = 21;
+      const tickEls = [];
+      for (let i = 0; i < TOTAL_TICKS; i++) {
+        const el = document.createElement("div");
+        el.className = "tick" + (i % 5 === 0 ? " major" : "");
+        ticksLayer.appendChild(el);
+        tickEls.push(el);
+      }
+
+      // --- 6. Interactive State & Springs ---
+      let capsuleExpanded = true;
+      let bodyTargetHeight = capsuleBodyInner.scrollHeight || 190;
+      const capsuleSpring = makeSpring(1, 290, 29);
+
+      // Slider normalized position [0..20] in tick units
+      const sliderSpring = makeSpring(10, 380, 34);
+      const rubberSpring = makeSpring(0, 260, 30);
+      let isDraggingSlider = false;
+      let dragStartClientX = 0;
+      let dragStartTickPos = 10;
+      let lastMoveX = 0;
+      let lastMoveTime = 0;
+      let dragVelocityPx = 0;
+      let lastCrossedTick = 10;
+      let hitEdgeLock = false;
+
+      // Origami 3D fold angle: 0° = flat open, 92° = folded closed
+      let origamiOpen = false;
+      const origamiSpring = makeSpring(92, 210, 26);
+
+      // Magnetic Circular Button
+      const magX = makeSpring(0, 420, 30);
+      const magY = makeSpring(0, 420, 30);
+      const MAG_STATES = ["idle", "active", "locked"];
+      const MAG_LABELS = { idle: "Idle", active: "Active", locked: "Lock" };
+      let magStateIdx = 0;
+
+      // --- 7. Helpers to Update Readouts ---
+      function updateModeUI(tickVal) {
+        const roundedTick = Math.max(0, Math.min(20, Math.round(tickVal)));
+        const anchorIdx = Math.max(0, Math.min(4, Math.round(roundedTick / 5)));
+        const a = ANCHORS[anchorIdx];
+        const pct = Math.round((roundedTick / 20) * 100);
+
+        sliderShell.setAttribute("aria-valuenow", String(roundedTick));
+        headerModeLabel.textContent = a.short;
+        headerSubLabel.textContent = `錨點 ${anchorIdx + 1} / 5 · 刻度 ${roundedTick}`;
+        cardModeName.textContent = a.name;
+        cardModeTag.textContent = `Tick ${roundedTick} · ${pct}%`;
+        cardModeDesc.textContent = a.desc;
+        anchorLabels.forEach((sp, idx) => sp.classList.toggle("active", idx === anchorIdx));
+      }
+
+      function getTrackUsableWidth() {
+        // sliderShell inner usable travel width (minus 4px padding each side and reticle width 24px)
+        return Math.max(120, sliderShell.clientWidth - 8 - 24);
+      }
+
+      // --- 8. Event Listeners ---
+      audioToggle.addEventListener("click", () => {
+        audio.enabled = !audio.enabled;
+        audioToggle.setAttribute("aria-pressed", String(audio.enabled));
+        audioToggle.textContent = audio.enabled ? "音效 開" : "音效 關";
+        if (audio.enabled) audio.tickPass();
+      });
+
+      themeToggle.addEventListener("click", () => {
+        const next = htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        htmlEl.setAttribute("data-theme", next);
+        themeToggle.textContent = next === "dark" ? "淺色" : "深色";
+        audio.tickPass();
+      });
+
+      capsuleToggle.addEventListener("click", () => {
+        capsuleExpanded = !capsuleExpanded;
+        bodyTargetHeight = capsuleBodyInner.scrollHeight || 190;
+        capsuleSpring.target = capsuleExpanded ? 1 : 0;
+        capsuleToggle.setAttribute("aria-expanded", String(capsuleExpanded));
+        capsuleChevron.textContent = capsuleExpanded ? "收合 ▲" : "展開 ▼";
+        audio.morph();
+      });
+
+      origamiTrigger.addEventListener("click", () => {
+        origamiOpen = !origamiOpen;
+        origamiSpring.target = origamiOpen ? 0 : 92;
+        origamiTrigger.setAttribute("aria-expanded", String(origamiOpen));
+        origamiDrawer.setAttribute("aria-hidden", String(!origamiOpen));
+        origamiBadge.textContent = origamiOpen ? "收摺 92°" : "展開 0°";
+        audio.crease();
+      });
+
+      document.getElementById("styleTiles").addEventListener("click", (e) => {
+        const btn = e.target.closest(".origami-tile");
+        if (!btn) return;
+        document.querySelectorAll(".origami-tile").forEach(el => el.classList.remove("active"));
+        btn.classList.add("active");
+        audio.tickPass();
+      });
+
+      // Camera Control Slider Pointer Handling
+      sliderShell.addEventListener("pointerdown", (e) => {
+        sliderShell.setPointerCapture(e.pointerId);
+        isDraggingSlider = true;
+        dragStartClientX = e.clientX;
+        lastMoveX = e.clientX;
+        lastMoveTime = performance.now();
+        dragVelocityPx = 0;
+        dragStartTickPos = sliderSpring.x;
+        hitEdgeLock = false;
+        audio.ensure();
+      });
+
+      sliderShell.addEventListener("pointermove", (e) => {
+        if (!isDraggingSlider) return;
+        const now = performance.now();
+        const dt = Math.max(1, now - lastMoveTime) / 1000;
+        const dxInstant = e.clientX - lastMoveX;
+        dragVelocityPx = 0.65 * (dxInstant / dt) + 0.35 * dragVelocityPx;
+        lastMoveX = e.clientX;
+        lastMoveTime = now;
+
+        const travel = getTrackUsableWidth();
+        const totalDx = e.clientX - dragStartClientX;
+        const rawTick = dragStartTickPos + (totalDx / travel) * 20;
+
+        if (rawTick < 0) {
+          sliderSpring.x = 0;
+          sliderSpring.target = 0;
+          sliderSpring.v = 0;
+          const overPx = (rawTick / 20) * travel;
+          rubberSpring.x = rubberBand(overPx, 240, 0.55);
+          rubberSpring.target = rubberSpring.x;
+          if (!hitEdgeLock) { audio.edgeThud(); hitEdgeLock = true; }
+        } else if (rawTick > 20) {
+          sliderSpring.x = 20;
+          sliderSpring.target = 20;
+          sliderSpring.v = 0;
+          const overPx = ((rawTick - 20) / 20) * travel;
+          rubberSpring.x = rubberBand(overPx, 240, 0.55);
+          rubberSpring.target = rubberSpring.x;
+          if (!hitEdgeLock) { audio.edgeThud(); hitEdgeLock = true; }
+        } else {
+          hitEdgeLock = false;
+          sliderSpring.x = rawTick;
+          sliderSpring.target = rawTick;
+          sliderSpring.v = 0;
+          rubberSpring.x = 0;
+          rubberSpring.target = 0;
+        }
+
+        const currentRounded = Math.round(sliderSpring.x);
+        if (currentRounded !== lastCrossedTick) {
+          lastCrossedTick = currentRounded;
+          if (currentRounded % 5 === 0) audio.anchorLock();
+          else audio.tickPass();
+          updateModeUI(currentRounded);
+        }
+      });
+
+      function endSliderDrag() {
+        if (!isDraggingSlider) return;
+        isDraggingSlider = false;
+        const travel = getTrackUsableWidth();
+        // Velocity-projected anchor snap (proj_t = 0.14s)
+        const currentPx = (sliderSpring.x / 20) * travel;
+        const projPx = Math.max(0, Math.min(travel, currentPx + dragVelocityPx * 0.14));
+        const projTick = (projPx / travel) * 20;
+        const snappedAnchorTick = Math.max(0, Math.min(20, Math.round(projTick / 5) * 5));
+
+        sliderSpring.target = snappedAnchorTick;
+        rubberSpring.target = 0;
+        if (snappedAnchorTick !== lastCrossedTick) {
+          lastCrossedTick = snappedAnchorTick;
+          audio.anchorLock();
+        }
+        updateModeUI(snappedAnchorTick);
+      }
+
+      sliderShell.addEventListener("pointerup", endSliderDrag);
+      sliderShell.addEventListener("pointercancel", endSliderDrag);
+
+      // Keyboard Accessibility on Slider
+      sliderShell.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+          const next = Math.min(20, Math.round(sliderSpring.target / 5) * 5 + 5);
+          sliderSpring.target = next;
+          lastCrossedTick = next;
+          audio.anchorLock();
+          updateModeUI(next);
+          e.preventDefault();
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+          const next = Math.max(0, Math.round(sliderSpring.target / 5) * 5 - 5);
+          sliderSpring.target = next;
+          lastCrossedTick = next;
+          audio.anchorLock();
+          updateModeUI(next);
+          e.preventDefault();
+        }
+      });
+
+      // Magnetic Circular Button (R=64px, maxOffset=8px, exp=1.5)
+      magZone.addEventListener("pointermove", (e) => {
+        const rect = magZone.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = e.clientX - cx;
+        const dy = e.clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        const R = 64;
+        const maxOff = 8;
+        if (dist < R && dist > 0.01) {
+          const t = Math.max(0, Math.min(1, 1 - dist / R));
+          const mag = Math.pow(t, 1.5) * maxOff;
+          magX.target = (dx / dist) * mag;
+          magY.target = (dy / dist) * mag;
+        } else {
+          magX.target = 0;
+          magY.target = 0;
+        }
+      });
+
+      magZone.addEventListener("pointerleave", () => {
+        magX.target = 0;
+        magY.target = 0;
+      });
+
+      magBtn.addEventListener("click", () => {
+        magStateIdx = (magStateIdx + 1) % MAG_STATES.length;
+        const st = MAG_STATES[magStateIdx];
+        magBtn.setAttribute("data-state", st);
+        magStateTxt.textContent = MAG_LABELS[st];
+        if (st === "locked") audio.anchorLock();
+        else audio.tickPass();
+      });
+
+      // --- 9. Main 120Hz-ready Render Loop ---
+      let lastFrame = performance.now();
+      function tick(now) {
+        const dt = Math.min(0.032, (now - lastFrame) / 1000);
+        lastFrame = now;
+
+        // Sub-step physics for stability
+        const subSteps = 2;
+        const subDt = dt / subSteps;
+        for (let i = 0; i < subSteps; i++) {
+          stepSpring(capsuleSpring, subDt);
+          if (!isDraggingSlider) {
+            stepSpring(sliderSpring, subDt);
+            stepSpring(rubberSpring, subDt);
+          }
+          stepSpring(origamiSpring, subDt);
+          stepSpring(magX, subDt);
+          stepSpring(magY, subDt);
+        }
+
+        // Render Capsule Morph
+        const cp = Math.max(0, Math.min(1.05, capsuleSpring.x));
+        const rShell = 28 + 4 * Math.min(1, cp); // 28px -> 32px
+        capsulePanel.style.borderRadius = `${rShell.toFixed(1)}px`;
+        capsuleBodyClip.style.height = `${Math.max(0, bodyTargetHeight * cp).toFixed(1)}px`;
+        capsuleBodyClip.style.opacity = `${Math.max(0, Math.min(1, cp)).toFixed(3)}`;
+
+        // Render Slider Reticle & Volume-Preserving Rubber-band Stretch
+        const travel = getTrackUsableWidth();
+        const reticleX = (sliderSpring.x / 20) * travel;
+        reticle.style.transform = `translate3d(${reticleX.toFixed(2)}px, 0, 0)`;
+
+        const rub = rubberSpring.x;
+        const scaleX = 1 + (Math.abs(rub) / 280) * 0.55;
+        const scaleY = 1 / Math.sqrt(scaleX); // preserves 2D area
+        sliderShell.style.transform = `translate3d(${(rub * 0.35).toFixed(2)}px, 0, 0) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`;
+        rubberReadout.textContent = `橡筋 ${rub.toFixed(1)}px`;
+
+        // Render Equal-Length Ticks with Gaussian Glow (sigma = 1.9 ticks)
+        const sigma = 1.9;
+        const activeTick = sliderSpring.x;
+        for (let i = 0; i < TOTAL_TICKS; i++) {
+          const d = Math.abs(i - activeTick);
+          const w = Math.exp(-(d * d) / (2 * sigma * sigma));
+          const isMajor = i % 5 === 0;
+          const op = isMajor ? (0.48 + 0.52 * w) : (0.24 + 0.68 * w);
+          const scX = 1 + 0.45 * w;
+          const el = tickEls[i];
+          el.style.opacity = op.toFixed(3);
+          el.style.transform = `scaleX(${scX.toFixed(3)})`;
+          el.style.backgroundColor = w > 0.65 ? "var(--orchid)" : "";
+        }
+
+        // Render Origami 3D Fold + Dynamic Crease AO & Specular Ridge
+        const deg = Math.max(0, Math.min(95, origamiSpring.x));
+        const rad = (deg * Math.PI) / 180;
+        const cosTheta = Math.abs(Math.cos(rad));
+        const aoAlpha = 0.38 * (1 - cosTheta);
+        const specAlpha = 0.22 * Math.pow(Math.cos(Math.max(0, rad - 0.38)), 6);
+        const visOpacity = Math.max(0, Math.min(1, 1 - deg / 90));
+
+        origamiDrawer.style.transform = `rotateX(${(-deg).toFixed(2)}deg)`;
+        origamiDrawer.style.opacity = visOpacity.toFixed(3);
+        origamiDrawer.style.pointerEvents = deg > 75 ? "none" : "auto";
+        origamiAO.style.opacity = aoAlpha.toFixed(3);
+        origamiSpec.style.opacity = specAlpha.toFixed(3);
+        origamiAngleMeta.textContent = `${Math.round(deg)}°`;
+
+        // Render Magnetic Button
+        magBtn.style.transform = `translate3d(${magX.x.toFixed(2)}px, ${magY.x.toFixed(2)}px, 0)`;
+
+        requestAnimationFrame(tick);
+      }
+
+      updateModeUI(10);
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
